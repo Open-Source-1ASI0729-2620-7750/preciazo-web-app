@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { SidebarComponent } from '../../components/sidebar/sidebar';
+import { PreciazoApiService } from '../../core/preciazo-api.service';
 
 export interface VerificationCardItem {
   id: number;
@@ -12,7 +13,6 @@ export interface VerificationCardItem {
   publishedPrice: number;
   reportedPrice: number;
   confirmedByText: string;
-  // Estados de validación del ítem
   status: 'pending' | 'confirmed' | 'rejected';
 }
 
@@ -23,8 +23,9 @@ export interface VerificationCardItem {
   templateUrl: './verification.html',
   styleUrl: './verification.css',
 })
-export class Verification {
-  // Reportes por verificar (Figma)
+export class Verification implements OnInit {
+  private readonly api = inject(PreciazoApiService);
+
   reports: VerificationCardItem[] = [
     {
       id: 1,
@@ -58,17 +59,36 @@ export class Verification {
     },
   ];
 
+  ngOnInit(): void {
+    this.api.getVerifications().subscribe({
+      next: (list) => {
+        if (!list?.length) return;
+        this.reports = list.map((r) => ({
+          id: r.id,
+          store: r.storeName,
+          timeAgo: 'Recent',
+          productName: r.productName,
+          publishedPrice: r.publishedPrice,
+          reportedPrice: r.reportedPrice,
+          confirmedByText: `${r.confirmationsCount} confirmations`,
+          status: r.status.toLowerCase() as 'pending' | 'confirmed' | 'rejected',
+        }));
+      },
+      error: () => {},
+    });
+  }
+
   get pendingCount(): number {
     return this.reports.filter((r) => r.status === 'pending').length;
   }
 
-  // Acción Confirmar precio (VERIFICACION-CONFIRMADO)
   confirmReport(report: VerificationCardItem): void {
     report.status = 'confirmed';
+    this.api.confirmVerification(report.id).subscribe({ error: () => {} });
   }
 
-  // Acción No coincide (VERIFICACION-DENEGADO)
   rejectReport(report: VerificationCardItem): void {
     report.status = 'rejected';
+    this.api.rejectVerification(report.id).subscribe({ error: () => {} });
   }
 }
