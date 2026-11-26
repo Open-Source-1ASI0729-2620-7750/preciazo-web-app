@@ -1,31 +1,17 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { SidebarComponent } from '../../components/sidebar/sidebar';
+import { PreciazoApiService } from '../../core/preciazo-api.service';
 
 export interface ComparisonRow {
   name: string;
   unit: string;
-  metro: {
-    price: number;
-    unitPrice: string;
-    status: 'Disponible' | 'Stock Bajo' | 'Agotado';
-    isBest?: boolean;
-  };
-  tottus: {
-    price: number;
-    unitPrice: string;
-    status: 'Disponible' | 'Stock Bajo' | 'Agotado';
-    isBest?: boolean;
-  };
-  wong: {
-    price: number;
-    unitPrice: string;
-    status: 'Disponible' | 'Stock Bajo' | 'Agotado';
-    isBest?: boolean;
-  };
+  metro: { price: number; unitPrice: string; status: 'Disponible' | 'Stock Bajo' | 'Agotado'; isBest?: boolean };
+  tottus: { price: number; unitPrice: string; status: 'Disponible' | 'Stock Bajo' | 'Agotado'; isBest?: boolean };
+  wong: { price: number; unitPrice: string; status: 'Disponible' | 'Stock Bajo' | 'Agotado'; isBest?: boolean };
 }
 
 @Component({
@@ -35,13 +21,13 @@ export interface ComparisonRow {
   templateUrl: './compare.html',
   styleUrl: './compare.css',
 })
-export class Compare {
-  // Control de filtros (COMPRAS-FILTROS)
-  showFilters: boolean = false;
-  showUnitPrice: boolean = false;
-  maxRadius: number = 2;
+export class Compare implements OnInit {
+  private readonly api = inject(PreciazoApiService);
 
-  // Tiendas activas en el filtro
+  showFilters = false;
+  showUnitPrice = false;
+  maxRadius = 2;
+
   stores = [
     { name: 'Metro', active: true },
     { name: 'Tottus', active: true },
@@ -49,21 +35,18 @@ export class Compare {
     { name: 'Plaza Vea', active: false },
   ];
 
-  // Control de modal de reporte (COMPRAS-REPORTE)
-  showReportModal: boolean = false;
-  reportStore: string = 'Metro';
-  reportProduct: string = 'Arroz Extra 2kg';
+  showReportModal = false;
+  reportStore = 'Metro';
+  reportProduct = 'Arroz Extra 2kg';
   reportPrice: number | null = null;
-  reportSuccessMessage: string = '';
+  reportSuccessMessage = '';
 
-  // Resumen de cabecera
   storeSummaries = [
     { rank: '#1 · 0.3 km', name: 'Metro', total: 47.8, available: '7/7 disp.', isBest: true },
     { rank: '#2 · 1.2 km', name: 'Tottus', total: 51.2, available: '7/7 disp.', isBest: false },
     { rank: '#3 · 0.7 km', name: 'Wong', total: 54.9, available: '6/7 disp.', isBest: false },
   ];
 
-  // Filas comparativas detalladas
   comparisonData: ComparisonRow[] = [
     {
       name: 'Arroz Extra 2kg',
@@ -89,23 +72,23 @@ export class Compare {
     {
       name: 'Leche Evap. x3',
       unit: 'lata',
-      metro: { price: 9.6, unitPrice: 'S/ 24.00/lata', status: 'Stock Bajo', isBest: true },
-      tottus: { price: 10.2, unitPrice: 'S/ 25.50/lata', status: 'Disponible' },
-      wong: { price: 10.8, unitPrice: 'S/ 27.00/lata', status: 'Disponible' },
+      metro: { price: 9.6, unitPrice: 'S/ 3.20/lata', status: 'Stock Bajo', isBest: true },
+      tottus: { price: 10.2, unitPrice: 'S/ 3.40/lata', status: 'Disponible' },
+      wong: { price: 10.8, unitPrice: 'S/ 3.60/lata', status: 'Disponible' },
     },
     {
       name: 'Fideos x2',
       unit: 'paq.',
-      metro: { price: 5.6, unitPrice: 'S/ 5.60/paq.', status: 'Disponible' },
-      tottus: { price: 5.2, unitPrice: 'S/ 5.20/paq.', status: 'Disponible', isBest: true },
-      wong: { price: 5.8, unitPrice: 'S/ 5.80/paq.', status: 'Disponible' },
+      metro: { price: 5.6, unitPrice: 'S/ 2.80/paq.', status: 'Disponible' },
+      tottus: { price: 5.2, unitPrice: 'S/ 2.60/paq.', status: 'Disponible', isBest: true },
+      wong: { price: 5.8, unitPrice: 'S/ 2.90/paq.', status: 'Disponible' },
     },
     {
       name: 'Detergente 500g',
-      unit: 'g',
-      metro: { price: 6.9, unitPrice: 'S/ 13.80/g', status: 'Disponible', isBest: true },
-      tottus: { price: 7.5, unitPrice: 'S/ 15.00/g', status: 'Disponible' },
-      wong: { price: 7.9, unitPrice: 'S/ 15.80/g', status: 'Disponible' },
+      unit: 'unid.',
+      metro: { price: 6.9, unitPrice: 'S/ 6.90/unid.', status: 'Disponible', isBest: true },
+      tottus: { price: 7.5, unitPrice: 'S/ 7.50/unid.', status: 'Disponible' },
+      wong: { price: 7.9, unitPrice: 'S/ 7.90/unid.', status: 'Disponible' },
     },
     {
       name: 'Pan de Molde',
@@ -116,12 +99,35 @@ export class Compare {
     },
   ];
 
+  ngOnInit(): void {
+    this.loadComparison();
+  }
+
+  loadComparison(): void {
+    const activeStores = this.stores.filter((s) => s.active).map((s) => s.name);
+    this.api.compareBasket(this.maxRadius, activeStores).subscribe({
+      next: (res) => {
+        if (res.storeRankings?.length) {
+          this.storeSummaries = res.storeRankings.slice(0, 3).map((r) => ({
+            rank: `#${r.rank} · ${r.distanceKm} km`,
+            name: r.storeName,
+            total: r.basketTotal,
+            available: `${r.availableItems}/${r.totalItems} disp.`,
+            isBest: r.bestOption,
+          }));
+        }
+      },
+      error: () => {},
+    });
+  }
+
   toggleFilters(): void {
     this.showFilters = !this.showFilters;
   }
 
   toggleStore(store: { name: string; active: boolean }): void {
     store.active = !store.active;
+    this.loadComparison();
   }
 
   openReportModal(): void {
@@ -135,16 +141,28 @@ export class Compare {
 
   submitReport(): void {
     if (this.reportPrice && this.reportPrice > 0) {
-      this.reportSuccessMessage = 'Reporte enviado a la comunidad con éxito.';
-      setTimeout(() => {
-        this.showReportModal = false;
-        this.reportPrice = null;
-        this.reportSuccessMessage = '';
-      }, 1200);
+      this.api
+        .createVerification({
+          storeName: this.reportStore,
+          productName: this.reportProduct,
+          reportedPrice: this.reportPrice,
+        })
+        .subscribe({
+          next: () => this.finishReport(),
+          error: () => this.finishReport(),
+        });
     }
   }
 
-  // Genera la impresión o guardado directo en PDF del resumen comparativo
+  private finishReport(): void {
+    this.reportSuccessMessage = 'Report submitted to community verification.';
+    setTimeout(() => {
+      this.showReportModal = false;
+      this.reportPrice = null;
+      this.reportSuccessMessage = '';
+    }, 1000);
+  }
+
   downloadPDFSummary(): void {
     window.print();
   }

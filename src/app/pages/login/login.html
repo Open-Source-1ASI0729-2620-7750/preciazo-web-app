@@ -1,101 +1,152 @@
 <div class="login-wrapper">
-  <!-- Lado izquierdo oscuro -->
-  <aside class="hero-panel">
-    <!-- Aros concéntricos decorativos -->
-    <div class="circle-decor circle-1"></div>
-    <div class="circle-decor circle-2"></div>
-    <div class="circle-decor circle-3"></div>
+  <aside class="hero-panel" aria-label="Preciazo brand overview">
+    <div class="circle-decor circle-1" aria-hidden="true"></div>
+    <div class="circle-decor circle-2" aria-hidden="true"></div>
+    <div class="circle-decor circle-3" aria-hidden="true"></div>
 
     <div class="brand-header">
       <span class="logo-title">
         <span class="logo-white">Preci</span><span class="logo-accent">azo</span>
       </span>
-      <span class="divider">|</span>
-      <span class="tagline">PLATAFORMA DE PRECIOS</span>
+      <span class="divider" aria-hidden="true">|</span>
+      <span class="tagline">{{ i18n.t('brand.tagline') }}</span>
     </div>
 
     <div class="hero-body">
-      <span class="badge-sub">COMPRA MEJOR. VENDE MEJOR.</span>
-      <h1 class="hero-heading">
-        Decisiones inteligentes para cada compra.
-      </h1>
-      <p class="hero-description">
-        Compara precios, optimiza tus rutas y conecta con información verificada por la comunidad.
-      </p>
+      <span class="badge-sub">{{ i18n.t('login.badge') }}</span>
+      <h1 class="hero-heading">{{ i18n.t('login.heading') }}</h1>
+      <p class="hero-description">{{ i18n.t('login.desc') }}</p>
     </div>
 
     <div class="hero-footer">
       <div class="stat-block">
-        <span class="stat-number">12 mil+</span>
-        <span class="stat-label">precios verificados</span>
+        <span class="stat-number">12K+</span>
+        <span class="stat-label">{{ i18n.t('login.stat1') }}</span>
       </div>
       <div class="stat-block">
         <span class="stat-number">340+</span>
-        <span class="stat-label">tiendas conectadas</span>
+        <span class="stat-label">{{ i18n.t('login.stat2') }}</span>
       </div>
     </div>
   </aside>
 
-  <!-- Lado derecho claro (Formulario) -->
   <main class="form-panel">
     <div class="form-container">
-      <span class="welcome-label">BIENVENIDO</span>
-      <h2 class="form-title">Iniciar Sesión</h2>
-      <p class="form-subtitle">Ingresa tus credenciales para acceder a la plataforma.</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span class="welcome-label">{{ i18n.t('login.welcome') }}</span>
+        <button
+          type="button"
+          (click)="i18n.toggleLocale()"
+          aria-label="Switch language between English and Spanish"
+          style="border:1px solid #d1d5db;background:#fff;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;">
+          {{ i18n.locale() === 'en_US' ? 'EN · Switch to ES' : 'ES · Cambiar a EN' }}
+        </button>
+      </div>
 
-      <!-- Selector de Rol: Comprador / Comerciante -->
-      <div class="role-toggle-bar">
+      <h2 class="form-title">{{ i18n.t('login.title') }}</h2>
+      <p class="form-subtitle">{{ i18n.t('login.subtitle') }}</p>
+
+      <div class="role-toggle-bar" role="group" aria-label="Select user role">
         <button
           type="button"
           class="role-choice-btn"
           [class.active]="userRole === 'buyer'"
+          [attr.aria-pressed]="userRole === 'buyer'"
           (click)="selectRole('buyer')">
-          Soy Comprador
+          {{ i18n.t('login.buyer') }}
         </button>
         <button
           type="button"
           class="role-choice-btn"
           [class.active]="userRole === 'merchant'"
+          [attr.aria-pressed]="userRole === 'merchant'"
           (click)="selectRole('merchant')">
-          Soy Comerciante
+          {{ i18n.t('login.merchant') }}
         </button>
       </div>
 
-      <form (ngSubmit)="onLogin()" class="auth-form">
+      <form (ngSubmit)="onLogin()" class="auth-form" aria-label="Sign in form">
         <div class="field-group">
-          <label class="field-label">Correo electrónico</label>
+          <label class="field-label" for="login-email">{{ i18n.t('login.email') }}</label>
           <div class="input-container">
-            <mat-icon class="input-icon">mail_outline</mat-icon>
+            <mat-icon class="input-icon" aria-hidden="true">mail_outline</mat-icon>
             <input
+              id="login-email"
               type="email"
               [(ngModel)]="email"
               name="email"
-              placeholder="juan.ramos@perutech.pe"
+              autocomplete="email"
+              placeholder="carlos.mendoza@preciazo.pe"
               required>
           </div>
         </div>
 
         <div class="field-group">
-          <label class="field-label">Contraseña</label>
+          <label class="field-label" for="login-password">{{ i18n.t('login.password') }}</label>
           <div class="input-container">
-            <mat-icon class="input-icon">lock_outline</mat-icon>
+            <mat-icon class="input-icon" aria-hidden="true">lock_outline</mat-icon>
             <input
+              id="login-password"
               [type]="hidePassword ? 'password' : 'text'"
               [(ngModel)]="password"
               name="password"
+              autocomplete="current-password"
               placeholder="••••••••"
               required>
-            <button type="button" class="icon-toggle" (click)="hidePassword = !hidePassword">
-              <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+            <button
+              type="button"
+              class="icon-toggle"
+              (click)="hidePassword = !hidePassword"
+              [attr.aria-label]="hidePassword ? 'Show password' : 'Hide password'">
+              <mat-icon aria-hidden="true">{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
             </button>
           </div>
         </div>
 
-        <button type="submit" class="submit-btn">
-          <span>Ingresar como {{ userRole === 'buyer' ? 'Comprador' : 'Comerciante' }}</span>
-          <mat-icon>arrow_forward</mat-icon>
+        @if (errorMessage) {
+          <p role="alert" style="color:#dc2626;font-size:13px;margin:0 0 12px;">{{ errorMessage }}</p>
+        }
+
+        <button type="submit" class="submit-btn" [disabled]="loading">
+          <span>
+            {{ loading ? i18n.t('login.signingIn') : (userRole === 'buyer' ? i18n.t('login.submitBuyer') : i18n.t('login.submitMerchant')) }}
+          </span>
+          <mat-icon aria-hidden="true">arrow_forward</mat-icon>
         </button>
       </form>
+
+      <footer style="margin-top:24px;padding-top:14px;border-top:1px solid #e5e7eb;font-size:12px;color:#6b7280;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span>{{ i18n.t('footer.ethics') }}</span>
+        <button
+          type="button"
+          (click)="showTerms = true"
+          style="background:none;border:none;color:#00acac;font-weight:600;cursor:pointer;text-decoration:underline;">
+          {{ i18n.t('footer.terms') }}
+        </button>
+      </footer>
     </div>
   </main>
 </div>
+
+@if (showTerms) {
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="terms-dialog-title"
+    style="position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:1000;">
+    <div style="background:#fff;border-radius:14px;max-width:540px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.25);">
+      <h3 id="terms-dialog-title" style="margin-top:0;color:#111827;">{{ i18n.t('terms.title') }}</h3>
+      <p style="font-size:14px;line-height:1.6;color:#374151;">{{ i18n.t('terms.body1') }}</p>
+      <p style="font-size:14px;line-height:1.6;color:#374151;">{{ i18n.t('terms.body2') }}</p>
+      <p style="font-size:14px;line-height:1.6;color:#374151;">{{ i18n.t('terms.body3') }}</p>
+      <div style="text-align:right;margin-top:16px;">
+        <button
+          type="button"
+          (click)="showTerms = false"
+          style="background:#00acac;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-weight:600;cursor:pointer;">
+          {{ i18n.t('terms.close') }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

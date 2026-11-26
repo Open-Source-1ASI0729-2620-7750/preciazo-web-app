@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { SidebarComponent } from '../../components/sidebar/sidebar';
+import { PreciazoApiService } from '../../core/preciazo-api.service';
 
 export interface RouteStopItem {
   id: number;
@@ -27,16 +28,16 @@ export interface RouteStopItem {
   templateUrl: './route.html',
   styleUrl: './route.css',
 })
-export class Route {
-  // Modo de transporte seleccionado: 'walk' | 'bus' | 'car'
+export class Route implements OnInit {
+  private readonly api = inject(PreciazoApiService);
+
   transportMode: 'walk' | 'bus' | 'car' = 'bus';
+  totalDistance = '5.8 km';
+  totalTime = '34 min';
+  totalSavings = 6.0;
+  routingSource = 'OSRM_OPENSTREETMAP';
+  private excludedStores: string[] = [];
 
-  // Métricas globales de la ruta
-  totalDistance: string = '5.8 km';
-  totalTime: string = '34 min';
-  totalSavings: number = 6.0;
-
-  // Paradas de la ruta según el diseño de Figma
   stops: RouteStopItem[] = [
     {
       id: 1,
@@ -50,7 +51,7 @@ export class Route {
       travelTime: '4 min',
       isClosed: false,
       products: ['Aceite Vegetal', 'Detergente'],
-      expanded: true, // Inicia expandida como en RUTA-SELECCIONADA
+      expanded: true,
       confirmed: false,
     },
     {
@@ -85,15 +86,41 @@ export class Route {
     },
   ];
 
+  ngOnInit(): void {
+    this.fetchOptimizedRoute();
+  }
+
+  private fetchOptimizedRoute(): void {
+    this.api.optimizeRoute(this.transportMode, this.excludedStores).subscribe({
+      next: (res) => {
+        this.totalDistance = `${res.totalDistanceKm} km`;
+        this.totalTime = `${res.totalTimeMinutes} min`;
+        this.totalSavings = res.totalSavings;
+        this.routingSource = res.routingSource;
+        this.stops = res.stops.map((s, idx) => ({
+          id: s.id,
+          number: s.order,
+          colorClass: s.colorClass,
+          name: s.name,
+          address: s.address,
+          distance: `${s.distanceKm} km`,
+          itemsCount: s.itemsCount,
+          savings: s.savings,
+          travelTime: `${s.travelTimeMinutes} min`,
+          isClosed: s.closed,
+          products: s.products,
+          expanded: idx === 0,
+          confirmed: false,
+        }));
+      },
+      error: () => {},
+    });
+  }
+
   setTransportMode(mode: 'walk' | 'bus' | 'car'): void {
     this.transportMode = mode;
-    if (mode === 'walk') {
-      this.totalTime = '58 min';
-    } else if (mode === 'bus') {
-      this.totalTime = '34 min';
-    } else {
-      this.totalTime = '22 min';
-    }
+    this.totalTime = mode === 'walk' ? '58 min' : mode === 'car' ? '22 min' : '34 min';
+    this.fetchOptimizedRoute();
   }
 
   toggleStop(stop: RouteStopItem): void {
@@ -108,9 +135,13 @@ export class Route {
 
   skipStop(stopId: number, event: Event): void {
     event.stopPropagation();
-    // Omite la parada recalculando la ruta dinámicamente (US20)
+    const removed = this.stops.find((s) => s.id === stopId);
+    if (removed) {
+      this.excludedStores.push(removed.name);
+    }
     this.stops = this.stops.filter((s) => s.id !== stopId);
     this.recalculateRoute();
+    this.fetchOptimizedRoute();
   }
 
   private recalculateRoute(): void {

@@ -1,73 +1,106 @@
-<aside class="sidebar-container">
+<aside class="sidebar-container" aria-label="Main application sidebar">
   <div class="sidebar-top">
-    <!-- Logotipo Preciazo bicromático -->
-    <div class="brand-header">
+    <div class="brand-header" style="display:flex;justify-content:space-between;align-items:center;">
       <h2 class="brand-title">
         <span class="logo-white">Preci</span><span class="logo-accent">azo</span>
       </h2>
+      <button
+        type="button"
+        (click)="i18n.toggleLocale()"
+        aria-label="Toggle language between English and Spanish"
+        style="background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;cursor:pointer;">
+        {{ i18n.locale() === 'en_US' ? 'EN' : 'ES' }}
+      </button>
     </div>
 
-    <!-- Ubicación -->
     <div class="location-badge">
-      <mat-icon>near_me</mat-icon>
+      <mat-icon aria-hidden="true">near_me</mat-icon>
       <span>Miraflores, Lima</span>
     </div>
 
-    <!-- Menú de Navegación -->
-    <nav class="nav-menu">
+    <nav class="nav-menu" aria-label="Primary navigation">
       <a routerLink="/home" routerLinkActive="active-link" class="nav-item">
-        <mat-icon>home</mat-icon>
+        <mat-icon aria-hidden="true">home</mat-icon>
         <div class="nav-text">
-          <span class="title">Inicio</span>
-          <span class="sub">Panel principal</span>
+          <span class="title">{{ i18n.t('nav.home') }}</span>
+          <span class="sub">{{ i18n.t('nav.homeSub') }}</span>
         </div>
       </a>
 
       <a routerLink="/lists" routerLinkActive="active-link" class="nav-item">
-        <mat-icon>format_list_bulleted</mat-icon>
+        <mat-icon aria-hidden="true">format_list_bulleted</mat-icon>
         <div class="nav-text">
-          <span class="title">Mis Listas</span>
-          <span class="sub">Canastas y presupuesto</span>
+          <span class="title">{{ i18n.t('nav.lists') }}</span>
+          <span class="sub">{{ i18n.t('nav.listsSub') }}</span>
         </div>
       </a>
 
       <a routerLink="/compare" routerLinkActive="active-link" class="nav-item">
-        <mat-icon>bar_chart</mat-icon>
+        <mat-icon aria-hidden="true">bar_chart</mat-icon>
         <div class="nav-text">
-          <span class="title">Comparar Precios</span>
-          <span class="sub">Precios multi-tienda</span>
+          <span class="title">{{ i18n.t('nav.compare') }}</span>
+          <span class="sub">{{ i18n.t('nav.compareSub') }}</span>
         </div>
       </a>
 
       <a routerLink="/route" routerLinkActive="active-link" class="nav-item">
-        <mat-icon>timeline</mat-icon>
+        <mat-icon aria-hidden="true">timeline</mat-icon>
         <div class="nav-text">
-          <span class="title">Ruta</span>
-          <span class="sub">Itinerario óptimo</span>
+          <span class="title">{{ i18n.t('nav.route') }}</span>
+          <span class="sub">{{ i18n.t('nav.routeSub') }}</span>
         </div>
       </a>
 
       <a routerLink="/verification" routerLinkActive="active-link" class="nav-item">
-        <mat-icon>verified_user</mat-icon>
+        <mat-icon aria-hidden="true">verified_user</mat-icon>
         <div class="nav-text">
-          <span class="title">Verificación Comunitaria</span>
-          <span class="sub">Valida precios reportados</span>
+          <span class="title">{{ i18n.t('nav.verification') }}</span>
+          <span class="sub">{{ i18n.t('nav.verificationSub') }}</span>
         </div>
       </a>
     </nav>
   </div>
 
-  <!-- Pie con Perfil de Usuario -->
-  <div class="sidebar-footer">
-    <div class="user-profile">
-      <div class="avatar-circle">JR</div>
-      <div class="user-details">
-        <span class="name">Juan Ramos</span>
-        <span class="role">Comprador</span>
-      </div>
+  <div>
+    <div style="padding:0 16px 10px;">
+      <button
+        type="button"
+        (click)="showTerms = true"
+        style="background:none;border:none;color:#9ca3af;font-size:11px;cursor:pointer;text-decoration:underline;padding:0;">
+        {{ i18n.t('footer.terms') }}
+      </button>
     </div>
-    <button class="btn-logout" (click)="logout()" title="Cerrar sesión">
-      <mat-icon>logout</mat-icon>
-    </button>
+    <div class="sidebar-footer">
+      <div class="user-profile">
+        <div class="avatar-circle" aria-hidden="true">{{ auth.initials }}</div>
+        <div class="user-details">
+          <span class="name">{{ auth.session()?.fullName || 'Carlos Mendoza' }}</span>
+          <span class="role">{{ i18n.t('role.buyer') }}</span>
+        </div>
+      </div>
+      <button class="btn-logout" (click)="logout()" [attr.aria-label]="i18n.t('nav.logout')" [title]="i18n.t('nav.logout')">
+        <mat-icon aria-hidden="true">logout</mat-icon>
+      </button>
+    </div>
   </div>
 </aside>
+
+@if (showTerms) {
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="sidebar-terms-title"
+    style="position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:1000;">
+    <div style="background:#fff;border-radius:14px;max-width:520px;width:100%;padding:24px;color:#111827;">
+      <h3 id="sidebar-terms-title" style="margin-top:0;">{{ i18n.t('terms.title') }}</h3>
+      <p style="font-size:14px;line-height:1.6;">{{ i18n.t('terms.body1') }}</p>
+      <p style="font-size:14px;line-height:1.6;">{{ i18n.t('terms.body2') }}</p>
+      <p style="font-size:14px;line-height:1.6;">{{ i18n.t('terms.body3') }}</p>
+      <div style="text-align:right;margin-top:16px;">
+        <button type="button" (click)="showTerms = false" style="background:#00acac;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-weight:600;cursor:pointer;">
+          {{ i18n.t('terms.close') }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
