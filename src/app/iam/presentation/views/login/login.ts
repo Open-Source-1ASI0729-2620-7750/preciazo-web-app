@@ -59,5 +59,6 @@ export class Login implements OnInit {
         );
       },
     });
+    if (!this.email.trim() || !this.password) return;
   }
 }
