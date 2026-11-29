@@ -49,27 +49,6 @@ export interface BasketComparisonDto {
   }>;
 }
 
-export interface ShoppingListDto {
-  id: number;
-  ownerId: number;
-  name: string;
-  currency: string;
-  status: string;
-  createdAt: string;
-  version: number;
-}
-
-export interface ShoppingListItemDto {
-  id: number;
-  shoppingListId: number;
-  productName: string;
-  quantity: number;
-  unitLabel: string;
-  unitPrice: number;
-  subtotal: number;
-  checked: boolean;
-}
-
 export interface OptimizedRouteDto {
   transportMode: string;
   totalDistanceKm: number;
@@ -173,46 +152,6 @@ export class PreciazoApiService {
       stores.forEach((s) => (params = params.append('stores', s)));
     }
     return this.http.get<BasketComparisonDto>(`${this.base}/catalog/compare`, { params });
-  }
-
-  // Shopping Lists
-  getShoppingLists(): Observable<ShoppingListDto[]> {
-    return this.http.get<ShoppingListDto[]>(`${this.base}/shopping-lists`);
-  }
-
-  createShoppingList(name: string, currency = 'PEN'): Observable<ShoppingListDto> {
-    return this.http.post<ShoppingListDto>(`${this.base}/shopping-lists`, { name, currency });
-  }
-
-  getShoppingListItems(listId: number): Observable<ShoppingListItemDto[]> {
-    return this.http.get<ShoppingListItemDto[]>(`${this.base}/shopping-lists/${listId}/items`);
-  }
-
-  addShoppingListItem(
-    listId: number,
-    payload: { productName: string; quantity: number; unitLabel?: string; unitPrice: number },
-  ): Observable<ShoppingListItemDto> {
-    return this.http.post<ShoppingListItemDto>(`${this.base}/shopping-lists/${listId}/items`, payload);
-  }
-
-  updateShoppingListItem(
-    listId: number,
-    itemId: number,
-    payload: { checked?: boolean; quantity?: number; unitPrice?: number; productName?: string },
-  ): Observable<ShoppingListItemDto> {
-    return this.http.patch<ShoppingListItemDto>(`${this.base}/shopping-lists/${listId}/items/${itemId}`, payload);
-  }
-
-  deleteShoppingListItem(listId: number, itemId: number): Observable<void> {
-    return this.http.delete<void>(`${this.base}/shopping-lists/${listId}/items/${itemId}`);
-  }
-
-  getBudget(listId: number): Observable<{ budgetLimit: number }> {
-    return this.http.get<{ budgetLimit: number }>(`${this.base}/shopping-lists/${listId}/budget`);
-  }
-
-  updateBudget(listId: number, budgetLimit: number): Observable<{ budgetLimit: number }> {
-    return this.http.patch<{ budgetLimit: number }>(`${this.base}/shopping-lists/${listId}/budget`, { budgetLimit });
   }
 
   // Route Planning (OSRM)
