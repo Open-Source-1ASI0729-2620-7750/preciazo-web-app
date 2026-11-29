@@ -1,6 +1,6 @@
 {
-  "name": "preciazo-frontend-app",
-  "version": "0.0.0",
+  "name": "preciazo-web-app",
+  "version": "2.0.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
