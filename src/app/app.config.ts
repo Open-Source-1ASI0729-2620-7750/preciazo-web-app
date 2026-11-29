@@ -17,7 +17,11 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes, withHashLocation()),
     provideHttpClient(withXhr(), withInterceptors([authInterceptor])),
     provideTranslateService({
-      loader: provideTranslateHttpLoader({ prefix: './i18n/', suffix: '.json' }),
+      loader: provideTranslateHttpLoader({
+        prefix: './i18n/',
+        suffix: '.json',
+        useHttpBackend: true,
+      }),
       fallbackLang: 'en',
     }),
     provideAppInitializer(() => {
