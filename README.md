@@ -1,59 +1,21 @@
-# PreciazoFrontendApp
+# Preciazo Web App (Angular 22 + Angular Material)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.2.
+Responsive Frontend Web Application for **Preciazo** (PeruTech — UPC 1ASI0729), integrated with **`preciazo-platform`** RESTful Web Services via JWT Bearer authentication, featuring bilingual **i18n (`en_US` default + `es_419`)**, **ARIA a11y**, and **ACM/IEEE & CIP Terms and Conditions**.
 
-## Development server
+## Organization Repositories
+- **Frontend Web App (this repo):** `Open-Source-1ASI0729-2620-7750/preciazo-web-app`
+- **Backend RESTful API:** `Open-Source-1ASI0729-2620-7750/preciazo-platform`
+- **Landing Page:** `Open-Source-1ASI0729-2620-7750/preciazo-landing-page`
+- **Technical Report:** `Open-Source-1ASI0729-2620-7750/preciazo-report`
 
-To start a local development server, run:
+## Portals & Features
+- **Authentication (`/login`):** Role selector (`?role=buyer` / `?role=merchant`), JWT login against `POST /api/v1/authentication/sign-in`, EN/ES switcher, Terms modal.
+- **Buyer Portal (`/home`, `/lists`, `/compare`, `/route`, `/verification`):** Nearby stores, featured deals, budgeted shopping lists + items CRUD, multi-store basket comparison, OSRM multi-stop route optimization, and community shelf price verification.
+- **Merchant Portal (`/merchant`):** Store profile, inventory stock/pricing management, promotional campaigns, and live analytics summary.
 
+## Local Development & Build
 ```bash
-ng serve
+npm ci
+npm start        # http://localhost:4200 (connects to http://localhost:8080/api/v1)
+npm run build    # Production build -> dist/preciazo-frontend-app
 ```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.

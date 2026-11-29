@@ -6,7 +6,7 @@
     <header class="top-search-bar">
       <div class="search-input-box">
         <mat-icon>search</mat-icon>
-        <input type="text" placeholder="Buscar producto o tienda...">
+        <input type="text" placeholder="Search product or store...">
       </div>
       <button class="btn-top-alert">
         <mat-icon>notifications_none</mat-icon>
@@ -16,33 +16,33 @@
     <div class="content-body">
       <!-- Encabezado de la página -->
       <div class="page-header">
-        <h1>Inicio</h1>
-        <p>Panel principal</p>
+        <h1>Home</h1>
+        <p>Main dashboard</p>
       </div>
 
       <!-- Accesos Rápidos Principales -->
       <section class="quick-actions-row">
         <a routerLink="/lists" class="action-card active-card">
           <mat-icon>assignment</mat-icon>
-          <span>Nueva Lista</span>
+          <span>New List</span>
         </a>
         <a routerLink="/compare" class="action-card">
           <mat-icon>balance</mat-icon>
-          <span>Comparar</span>
+          <span>Compare</span>
         </a>
         <a routerLink="/route" class="action-card">
           <mat-icon>explore</mat-icon>
-          <span>Mi Ruta</span>
+          <span>My Route</span>
         </a>
       </section>
 
       <!-- Grilla de Secciones -->
       <div class="main-sections-grid">
-        <!-- Columna Izquierda: Categorías y Ofertas Destacadas -->
+        <!-- Columna Izquierda: Categories y Featured Deals -->
         <div class="left-column">
-          <!-- Categorías -->
+          <!-- Categories -->
           <section class="section-block">
-            <h2 class="section-title">Categorías</h2>
+            <h2 class="section-title">Categories</h2>
             <div class="categories-grid">
               <div *ngFor="let cat of categories" class="category-box">
                 <div class="cat-icon-wrap">
@@ -53,11 +53,11 @@
             </div>
           </section>
 
-          <!-- Ofertas Destacadas -->
+          <!-- Featured Deals -->
           <section class="section-block">
             <div class="section-title-row">
-              <h2 class="section-title">Ofertas Destacadas</h2>
-              <a href="javascript:void(0)" class="link-view-all">Ver todas</a>
+              <h2 class="section-title">Featured Deals</h2>
+              <a href="javascript:void(0)" class="link-view-all">View all</a>
             </div>
 
             <div class="deals-grid">
@@ -85,20 +85,20 @@
                 <mat-icon>verified_user</mat-icon>
               </div>
               <div>
-                <strong>Precios verificados por la comunidad</strong>
-                <p>+12,400 reportes confirmados este mes</p>
+                <strong>Community-verified prices</strong>
+                <p>+12,400 reports confirmed this month</p>
               </div>
             </div>
             <mat-icon class="banner-arrow">arrow_forward</mat-icon>
           </a>
         </div>
 
-        <!-- Columna Derecha: Tiendas Cercanas -->
+        <!-- Columna Derecha: Nearby Stores -->
         <div class="right-column">
           <section class="section-block">
             <div class="section-title-row">
-              <h2 class="section-title">Tiendas Cercanas</h2>
-              <button class="btn-text-filter">Filtrar</button>
+              <h2 class="section-title">Nearby Stores</h2>
+              <button class="btn-text-filter">Filter</button>
             </div>
 
             <div class="stores-stack">
