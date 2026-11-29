@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-import { AuthService } from '../../core/auth.service';
-import { I18nService } from '../../core/i18n.service';
+import { AuthService } from '../../../../core/auth.service';
+import { I18nService } from '../../../../core/i18n.service';
 
 @Component({
   selector: 'app-sidebar',

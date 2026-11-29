@@ -30,12 +30,12 @@ export class AuthService {
 
   signIn(email: string, password: string): Observable<AuthSession> {
     return this.http
-      .post<AuthSession>(`${environment.apiBaseUrl}/authentication/sign-in`, { email, password })
+      .post<AuthSession>(`${environment.platformProviderApiBaseUrl}/authentication/sign-in`, { email, password })
       .pipe(tap((session) => this.saveSession(session)));
   }
 
   signUp(email: string, fullName: string, password: string, roles: string[]): Observable<unknown> {
-    return this.http.post(`${environment.apiBaseUrl}/authentication/sign-up`, {
+    return this.http.post(`${environment.platformProviderApiBaseUrl}/authentication/sign-up`, {
       email,
       fullName,
       password,
