@@ -1,0 +1,53 @@
+{
+  "brand": {
+    "tagline": "PRICE INTELLIGENCE PLATFORM"
+  },
+  "login": {
+    "badge": "SHOP SMARTER. SELL BETTER.",
+    "heading": "Smart decisions for every purchase.",
+    "desc": "Compare real prices, optimize multi-stop routes, and trust community-verified data.",
+    "stat1": "verified prices",
+    "stat2": "connected stores",
+    "welcome": "WELCOME",
+    "title": "Sign In",
+    "subtitle": "Enter your credentials to access Preciazo.",
+    "buyer": "I am a Buyer",
+    "merchant": "I am a Merchant",
+    "email": "Email address",
+    "password": "Password",
+    "submitBuyer": "Sign in as Buyer",
+    "submitMerchant": "Sign in as Merchant",
+    "signingIn": "Signing in...",
+    "demoNote": "Demo accounts seeded on backend — or register a new account.",
+    "offlineFallback": "Backend unreachable — entered offline preview mode.",
+    "invalidCreds": "Invalid email or password."
+  },
+  "nav": {
+    "home": "Home",
+    "homeSub": "Main dashboard",
+    "lists": "My Lists",
+    "listsSub": "Baskets & budget",
+    "compare": "Compare Prices",
+    "compareSub": "Multi-store prices",
+    "route": "Route",
+    "routeSub": "Optimal itinerary",
+    "verification": "Community Verification",
+    "verificationSub": "Validate reported prices",
+    "logout": "Sign out"
+  },
+  "role": {
+    "buyer": "Independent Buyer",
+    "merchant": "Retail Merchant"
+  },
+  "footer": {
+    "terms": "Terms & Conditions",
+    "ethics": "Aligned with ACM/IEEE & CIP Code of Ethics"
+  },
+  "terms": {
+    "title": "Terms and Conditions of Service",
+    "close": "Close",
+    "body1": "Preciazo (PeruTech) operates in accordance with the ACM/IEEE Software Engineering Code of Ethics and the Code of Ethics of the Colegio de Ingenieros del Perú (CIP).",
+    "body2": "User credentials are protected via BCrypt hashing and stateless JWT authentication. Community price reports and merchant inventories are displayed transparently for informational comparison across Lima Metropolitana.",
+    "body3": "Users agree not to submit fraudulent pricing data or misuse platform APIs. Personal data is processed solely for shopping planning, route optimization, and store management."
+  }
+}
