@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-import { SidebarComponent } from '../../components/sidebar/sidebar';
+import { SidebarComponent } from '../../shared/presentation/components/sidebar/sidebar';
 import { PreciazoApiService } from '../../core/preciazo-api.service';
 
 export interface VerificationCardItem {
