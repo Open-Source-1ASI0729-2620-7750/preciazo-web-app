@@ -4,13 +4,7 @@
       <h2 class="brand-title">
         <span class="logo-white">Preci</span><span class="logo-accent">azo</span>
       </h2>
-      <button
-        type="button"
-        (click)="i18n.toggleLocale()"
-        aria-label="Toggle language between English and Spanish"
-        style="background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;cursor:pointer;">
-        {{ i18n.locale() === 'en_US' ? 'EN' : 'ES' }}
-      </button>
+            <app-language-switcher />
     </div>
 
     <div class="location-badge">
@@ -22,40 +16,40 @@
       <a routerLink="/home" routerLinkActive="active-link" class="nav-item">
         <mat-icon aria-hidden="true">home</mat-icon>
         <div class="nav-text">
-          <span class="title">{{ i18n.t('nav.home') }}</span>
-          <span class="sub">{{ i18n.t('nav.homeSub') }}</span>
+          <span class="title">{{ 'nav.home' | translate }}</span>
+          <span class="sub">{{ 'nav.homeSub' | translate }}</span>
         </div>
       </a>
 
       <a routerLink="/lists" routerLinkActive="active-link" class="nav-item">
         <mat-icon aria-hidden="true">format_list_bulleted</mat-icon>
         <div class="nav-text">
-          <span class="title">{{ i18n.t('nav.lists') }}</span>
-          <span class="sub">{{ i18n.t('nav.listsSub') }}</span>
+          <span class="title">{{ 'nav.lists' | translate }}</span>
+          <span class="sub">{{ 'nav.listsSub' | translate }}</span>
         </div>
       </a>
 
       <a routerLink="/compare" routerLinkActive="active-link" class="nav-item">
         <mat-icon aria-hidden="true">bar_chart</mat-icon>
         <div class="nav-text">
-          <span class="title">{{ i18n.t('nav.compare') }}</span>
-          <span class="sub">{{ i18n.t('nav.compareSub') }}</span>
+          <span class="title">{{ 'nav.compare' | translate }}</span>
+          <span class="sub">{{ 'nav.compareSub' | translate }}</span>
         </div>
       </a>
 
       <a routerLink="/route" routerLinkActive="active-link" class="nav-item">
         <mat-icon aria-hidden="true">timeline</mat-icon>
         <div class="nav-text">
-          <span class="title">{{ i18n.t('nav.route') }}</span>
-          <span class="sub">{{ i18n.t('nav.routeSub') }}</span>
+          <span class="title">{{ 'nav.route' | translate }}</span>
+          <span class="sub">{{ 'nav.routeSub' | translate }}</span>
         </div>
       </a>
 
       <a routerLink="/verification" routerLinkActive="active-link" class="nav-item">
         <mat-icon aria-hidden="true">verified_user</mat-icon>
         <div class="nav-text">
-          <span class="title">{{ i18n.t('nav.verification') }}</span>
-          <span class="sub">{{ i18n.t('nav.verificationSub') }}</span>
+          <span class="title">{{ 'nav.verification' | translate }}</span>
+          <span class="sub">{{ 'nav.verificationSub' | translate }}</span>
         </div>
       </a>
     </nav>
@@ -67,7 +61,7 @@
         type="button"
         (click)="showTerms = true"
         style="background:none;border:none;color:#9ca3af;font-size:11px;cursor:pointer;text-decoration:underline;padding:0;">
-        {{ i18n.t('footer.terms') }}
+        {{ 'footer.terms' | translate }}
       </button>
     </div>
     <div class="sidebar-footer">
@@ -75,10 +69,10 @@
         <div class="avatar-circle" aria-hidden="true">{{ auth.initials }}</div>
         <div class="user-details">
           <span class="name">{{ auth.session()?.fullName || 'Carlos Mendoza' }}</span>
-          <span class="role">{{ i18n.t('role.buyer') }}</span>
+          <span class="role">{{ 'role.buyer' | translate }}</span>
         </div>
       </div>
-      <button class="btn-logout" (click)="logout()" [attr.aria-label]="i18n.t('nav.logout')" [title]="i18n.t('nav.logout')">
+      <button class="btn-logout" (click)="logout()" [attr.aria-label]="'nav.logout' | translate" [title]="'nav.logout' | translate">
         <mat-icon aria-hidden="true">logout</mat-icon>
       </button>
     </div>
@@ -92,13 +86,13 @@
     aria-labelledby="sidebar-terms-title"
     style="position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:1000;">
     <div style="background:#fff;border-radius:14px;max-width:520px;width:100%;padding:24px;color:#111827;">
-      <h3 id="sidebar-terms-title" style="margin-top:0;">{{ i18n.t('terms.title') }}</h3>
-      <p style="font-size:14px;line-height:1.6;">{{ i18n.t('terms.body1') }}</p>
-      <p style="font-size:14px;line-height:1.6;">{{ i18n.t('terms.body2') }}</p>
-      <p style="font-size:14px;line-height:1.6;">{{ i18n.t('terms.body3') }}</p>
+      <h3 id="sidebar-terms-title" style="margin-top:0;">{{ 'terms.title' | translate }}</h3>
+      <p style="font-size:14px;line-height:1.6;">{{ 'terms.body1' | translate }}</p>
+      <p style="font-size:14px;line-height:1.6;">{{ 'terms.body2' | translate }}</p>
+      <p style="font-size:14px;line-height:1.6;">{{ 'terms.body3' | translate }}</p>
       <div style="text-align:right;margin-top:16px;">
         <button type="button" (click)="showTerms = false" style="background:#00acac;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-weight:600;cursor:pointer;">
-          {{ i18n.t('terms.close') }}
+          {{ 'terms.close' | translate }}
         </button>
       </div>
     </div>

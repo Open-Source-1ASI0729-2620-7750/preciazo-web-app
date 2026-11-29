@@ -1,0 +1,53 @@
+{
+  "brand": {
+    "tagline": "PLATAFORMA DE PRECIOS"
+  },
+  "login": {
+    "badge": "COMPRA MEJOR. VENDE MEJOR.",
+    "heading": "Decisiones inteligentes para cada compra.",
+    "desc": "Compara precios, optimiza tus rutas y conecta con información verificada por la comunidad.",
+    "stat1": "precios verificados",
+    "stat2": "tiendas conectadas",
+    "welcome": "BIENVENIDO",
+    "title": "Iniciar Sesión",
+    "subtitle": "Ingresa tus credenciales para acceder a la plataforma.",
+    "buyer": "Soy Comprador",
+    "merchant": "Soy Comerciante",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "submitBuyer": "Ingresar como Comprador",
+    "submitMerchant": "Ingresar como Comerciante",
+    "signingIn": "Ingresando...",
+    "demoNote": "Cuentas de prueba sembradas en el backend.",
+    "offlineFallback": "Backend no disponible — modo vista previa activado.",
+    "invalidCreds": "Correo electrónico o contraseña incorrectos."
+  },
+  "nav": {
+    "home": "Inicio",
+    "homeSub": "Panel principal",
+    "lists": "Mis Listas",
+    "listsSub": "Canastas y presupuesto",
+    "compare": "Comparar Precios",
+    "compareSub": "Precios multi-tienda",
+    "route": "Ruta",
+    "routeSub": "Itinerario óptimo",
+    "verification": "Verificación Comunitaria",
+    "verificationSub": "Valida precios reportados",
+    "logout": "Cerrar sesión"
+  },
+  "role": {
+    "buyer": "Comprador Independiente",
+    "merchant": "Comerciante Minorista"
+  },
+  "footer": {
+    "terms": "Términos y Condiciones",
+    "ethics": "Alineado al Código de Ética ACM/IEEE y CIP"
+  },
+  "terms": {
+    "title": "Términos y Condiciones de Servicio",
+    "close": "Cerrar",
+    "body1": "Preciazo (PeruTech) opera conforme a los principios del Código de Ética de Ingeniería de Software ACM/IEEE y del Colegio de Ingenieros del Perú (CIP).",
+    "body2": "Las credenciales se protegen mediante cifrado BCrypt y autenticación JWT sin estado. Los reportes comunitarios de precios e inventarios de comercios se presentan con transparencia para comparación en Lima Metropolitana.",
+    "body3": "Los usuarios se comprometen a no registrar precios fraudulentos ni hacer uso indebido de las APIs. Los datos personales se emplean únicamente para planificación de compras, rutas óptimas y gestión de comercios."
+  }
+}

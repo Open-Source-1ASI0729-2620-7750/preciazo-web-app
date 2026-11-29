@@ -5,12 +5,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
-import { I18nService } from '../../core/i18n.service';
+import { TranslatePipe } from '@ngx-translate/core';
+import { LanguageSwitcher } from '../../shared/presentation/components/language-switcher/language-switcher';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule],
+  imports: [CommonModule, FormsModule, MatIconModule, TranslatePipe, LanguageSwitcher],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
@@ -18,7 +19,6 @@ export class Login implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly auth = inject(AuthService);
-  readonly i18n = inject(I18nService);
 
   userRole: 'buyer' | 'merchant' = 'buyer';
   email = 'carlos.mendoza@preciazo.pe';
@@ -54,7 +54,7 @@ export class Login implements OnInit {
     } catch (err: unknown) {
       const status = (err as { status?: number })?.status;
       if (status === 401) {
-        this.errorMessage = this.i18n.t('login.invalidCreds');
+        this.errorMessage = 'login.invalidCreds';
       } else {
         // Offline preview fallback if backend is not reachable
         this.auth.saveSession({
