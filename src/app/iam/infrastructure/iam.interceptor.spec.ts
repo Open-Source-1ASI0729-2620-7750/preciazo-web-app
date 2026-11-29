@@ -3,6 +3,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { environment } from '../../../environments/environment';
 import { iamInterceptor } from './iam.interceptor';
+import { provideRouter } from '@angular/router';
+import { IamStore } from '../application/iam.store';
 
 const API_URL = `${environment.platformProviderApiBaseUrl}/catalog/stores`;
 
@@ -16,6 +18,7 @@ describe('iamInterceptor', () => {
       providers: [
         provideHttpClient(withInterceptors([iamInterceptor])),
         provideHttpClientTesting(),
+        provideRouter([{ path: 'login', children: [] }]),
       ],
     });
     http = TestBed.inject(HttpClient);
@@ -69,5 +72,24 @@ describe('iamInterceptor', () => {
     expect(
       controller.expectOne('https://example.com/data').request.headers.has('Authorization'),
     ).toBe(false);
+  });
+
+    it('should sign out when the platform rejects the token', () => {
+    localStorage.setItem(
+      'preciazo_session',
+      JSON.stringify({
+        id: 1,
+        email: 'a@b.pe',
+        fullName: 'Ana Perez',
+        roles: ['ROLE_BUYER'],
+        token: 'expired-token',
+      }),
+    );
+
+    http.get(API_URL).subscribe({ error: () => {} });
+    controller.expectOne(API_URL).flush({}, { status: 401, statusText: 'Unauthorized' });
+
+    expect(TestBed.inject(IamStore).isSignedIn()).toBe(false);
+    expect(localStorage.getItem('preciazo_session')).toBeNull();
   });
 });
