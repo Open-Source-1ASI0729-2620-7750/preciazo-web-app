@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
-import { AuthService } from '../../../../core/auth.service';
+import { IamStore } from '../../../../iam/application/iam.store';
 import { LanguageSwitcher } from '../language-switcher/language-switcher';
 
 @Component({
@@ -14,11 +14,11 @@ import { LanguageSwitcher } from '../language-switcher/language-switcher';
 })
 export class SidebarComponent {
   private readonly router = inject(Router);
-  readonly auth = inject(AuthService);
+  readonly iamStore = inject(IamStore);
   showTerms = false;
 
   logout(): void {
-    this.auth.logout();
-    this.router.navigate(['/login']);
+    this.iamStore.signOut();
+    this.router.navigate(['/login']).then();
   }
 }
