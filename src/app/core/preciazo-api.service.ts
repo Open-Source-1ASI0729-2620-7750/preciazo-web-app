@@ -153,7 +153,7 @@ export interface MerchantAnalyticsDto {
 @Injectable({ providedIn: 'root' })
 export class PreciazoApiService {
   private readonly http = inject(HttpClient);
-  private readonly base = environment.apiBaseUrl;
+  private readonly base = environment.platformProviderApiBaseUrl;
 
   // Catalog
   getStores(maxRadiusKm?: number): Observable<StoreSummaryDto[]> {
