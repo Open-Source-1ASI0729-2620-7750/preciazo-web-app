@@ -14,12 +14,12 @@
         <span>Metro Miraflores</span>
       </div>
 
-      <!-- Opciones del Comerciante -->
+      <!-- Opciones del Merchant -->
       <nav class="nav-menu">
         <button class="nav-item" [class.active-link]="activeTab === 'metrics'" (click)="setTab('metrics')">
           <mat-icon>bar_chart</mat-icon>
           <div class="nav-text">
-            <span class="title">Métricas / Dashboard</span>
+            <span class="title">Metrics / Dashboard</span>
             <span class="sub">Rendimiento comercial</span>
           </div>
         </button>
@@ -27,7 +27,7 @@
         <button class="nav-item" [class.active-link]="activeTab === 'inventory'" (click)="setTab('inventory')">
           <mat-icon>inventory_2</mat-icon>
           <div class="nav-text">
-            <span class="title">Inventario y Precios</span>
+            <span class="title">Inventory y Precios</span>
             <span class="sub">Productos y disponibilidad</span>
           </div>
         </button>
@@ -35,7 +35,7 @@
         <button class="nav-item" [class.active-link]="activeTab === 'promotions'" (click)="setTab('promotions')">
           <mat-icon>local_offer</mat-icon>
           <div class="nav-text">
-            <span class="title">Promociones</span>
+            <span class="title">Promotions</span>
             <span class="sub">Descuentos programados</span>
           </div>
         </button>
@@ -50,13 +50,13 @@
       </nav>
     </div>
 
-    <!-- Perfil del Comerciante en pie de sidebar -->
+    <!-- Perfil del Merchant en pie de sidebar -->
     <div class="sidebar-footer">
       <div class="user-profile">
         <div class="avatar-circle">MM</div>
         <div class="user-details">
           <span class="name">Metro Miraflores..</span>
-          <span class="role">Comerciante</span>
+          <span class="role">Merchant</span>
         </div>
       </div>
       <a routerLink="/login" class="btn-logout" title="Cerrar sesión">
@@ -70,7 +70,7 @@
     <header class="top-search-bar">
       <div class="search-input-box">
         <mat-icon>search</mat-icon>
-        <input type="text" placeholder="Buscar producto o tienda...">
+        <input type="text" placeholder="Search product or store...">
       </div>
       <button class="btn-top-alert">
         <mat-icon>notifications_none</mat-icon>
@@ -80,13 +80,13 @@
     <div class="content-body">
       <!-- TÍTULO DINÁMICO DE PÁGINA -->
       <div class="page-header">
-        <h1 *ngIf="activeTab === 'metrics'">Métricas / Dashboard</h1>
+        <h1 *ngIf="activeTab === 'metrics'">Metrics / Dashboard</h1>
         <p *ngIf="activeTab === 'metrics'">Rendimiento comercial</p>
 
-        <h1 *ngIf="activeTab === 'inventory'">Inventario y Precios</h1>
+        <h1 *ngIf="activeTab === 'inventory'">Inventory y Precios</h1>
         <p *ngIf="activeTab === 'inventory'">Productos y disponibilidad</p>
 
-        <h1 *ngIf="activeTab === 'promotions'">Promociones</h1>
+        <h1 *ngIf="activeTab === 'promotions'">Promotions</h1>
         <p *ngIf="activeTab === 'promotions'">Descuentos programados</p>
 
         <h1 *ngIf="activeTab === 'data'">Datos de Tienda (RUC)</h1>
@@ -111,9 +111,9 @@
         </div>
 
         <div class="merchant-nav-tabs">
-          <button [class.tab-active]="activeTab === 'metrics'" (click)="setTab('metrics')">Métricas</button>
-          <button [class.tab-active]="activeTab === 'inventory'" (click)="setTab('inventory')">Inventario</button>
-          <button [class.tab-active]="activeTab === 'promotions'" (click)="setTab('promotions')">Promociones</button>
+          <button [class.tab-active]="activeTab === 'metrics'" (click)="setTab('metrics')">Metrics</button>
+          <button [class.tab-active]="activeTab === 'inventory'" (click)="setTab('inventory')">Inventory</button>
+          <button [class.tab-active]="activeTab === 'promotions'" (click)="setTab('promotions')">Promotions</button>
           <button [class.tab-active]="activeTab === 'data'" (click)="setTab('data')">Datos de Tienda</button>
         </div>
       </div>

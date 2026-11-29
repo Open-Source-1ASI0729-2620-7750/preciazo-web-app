@@ -6,15 +6,15 @@
     <header class="top-search-bar">
       <div class="search-input-box">
         <mat-icon>search</mat-icon>
-        <input type="text" placeholder="Buscar producto o tienda...">
+        <input type="text" placeholder="Search product or store...">
       </div>
       <div class="header-actions">
         <!-- Botón para descargar resumen PDF -->
         <button class="btn-pdf-export" (click)="downloadPDFSummary()" title="Descargar Resumen en PDF">
           <mat-icon>picture_as_pdf</mat-icon>
-          <span>Exportar PDF</span>
+          <span>Export PDF</span>
         </button>
-        <button class="btn-top-alert" title="Notificaciones">
+        <button class="btn-top-alert" title="Notifications">
           <mat-icon>notifications_none</mat-icon>
         </button>
       </div>
@@ -23,19 +23,19 @@
     <div class="content-body" id="printable-area">
       <!-- Encabezado de la página -->
       <div class="page-header">
-        <h1>Comparar Precios</h1>
-        <p>Precios multi-tienda</p>
+        <h1>Compare Prices</h1>
+        <p>Multi-store prices</p>
       </div>
 
       <!-- Barra de título de Comparativa con botón Filtros -->
       <div class="comparative-header-bar">
         <div class="comp-title-info">
-          <h2>Comparativa</h2>
-          <span>Lista: Canasta Quincenal · 7 ítems</span>
+          <h2>Basket Comparison</h2>
+          <span>Lista: Biweekly Basket · 7 ítems</span>
         </div>
         <button class="btn-toggle-filters" [class.active-btn]="showFilters" (click)="toggleFilters()">
           <mat-icon>tune</mat-icon>
-          <span>Filtros</span>
+          <span>Filters</span>
         </button>
       </div>
 
@@ -46,7 +46,7 @@
         </div>
 
         <div class="filter-row-item">
-          <span class="filter-label">Tiendas incluidas</span>
+          <span class="filter-label">Included stores</span>
           <div class="stores-chip-group">
             <button
               *ngFor="let s of stores"
@@ -59,7 +59,7 @@
         </div>
 
         <div class="filter-row-item toggle-row">
-          <span class="filter-label">Precio por unidad</span>
+          <span class="filter-label">Unit price</span>
           <label class="switch-ui">
             <input type="checkbox" [(ngModel)]="showUnitPrice">
             <span class="slider-round"></span>
@@ -76,7 +76,7 @@
 
           <div class="summary-top-line">
             <span class="store-distance">{{ s.rank }}</span>
-            <span *ngIf="s.isBest" class="badge-mejor">MEJOR</span>
+            <span *ngIf="s.isBest" class="badge-mejor">BEST</span>
           </div>
 
           <strong class="summary-store-name">{{ s.name }}</strong>
@@ -90,7 +90,7 @@
         <table class="comparison-table">
           <thead>
           <tr>
-            <th class="th-product">PRODUCTO</th>
+            <th class="th-product">PRODUCT</th>
             <th class="th-store">Metro</th>
             <th class="th-store">Tottus</th>
             <th class="th-store">Wong</th>

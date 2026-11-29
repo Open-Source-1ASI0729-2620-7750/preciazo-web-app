@@ -6,9 +6,9 @@
     <header class="top-search-bar">
       <div class="search-input-box">
         <mat-icon>search</mat-icon>
-        <input type="text" placeholder="Buscar producto o tienda...">
+        <input type="text" placeholder="Search product or store...">
       </div>
-      <button class="btn-top-alert" title="Notificaciones">
+      <button class="btn-top-alert" title="Notifications">
         <mat-icon>notifications_none</mat-icon>
       </button>
     </header>
@@ -16,43 +16,43 @@
     <div class="content-body">
       <!-- Encabezado de la página -->
       <div class="page-header">
-        <h1>Verificación Comunitaria</h1>
-        <p>Valida precios reportados</p>
+        <h1>Community Verification</h1>
+        <p>Validate reported prices</p>
       </div>
 
       <!-- Banner Superior Principal de Impacto -->
       <div class="impact-hero-banner">
         <div class="hero-left-content">
-          <span class="eyebrow-badge">CONFIANZA COLECTIVA</span>
-          <h2 class="hero-heading">Verifica un precio. Ayuda a miles.</h2>
+          <span class="eyebrow-badge">COLLECTIVE TRUST</span>
+          <h2 class="hero-heading">Verify a price. Help thousands.</h2>
           <p class="hero-subtext">
-            Confirma reportes realizados cerca de ti y mantén la información de Preciazo actualizada.
+            Confirm shelf reports near you and keep Preciazo data accurate.
           </p>
         </div>
 
         <div class="hero-right-badge">
           <div class="accuracy-box">
             <span class="accuracy-percent">94%</span>
-            <span class="accuracy-label">precisión comunitaria</span>
+            <span class="accuracy-label">community accuracy</span>
           </div>
         </div>
       </div>
 
-      <!-- Métricas de Desempeño en 3 Columnas -->
+      <!-- Metrics de Desempeño en 3 Columnas -->
       <div class="stats-counter-grid">
         <div class="stat-counter-card">
           <strong class="stat-big-val">12,408</strong>
-          <span class="stat-sub-label">reportes este mes</span>
+          <span class="stat-sub-label">reports this month</span>
         </div>
 
         <div class="stat-counter-card">
           <strong class="stat-big-val">2,184</strong>
-          <span class="stat-sub-label">personas verificando</span>
+          <span class="stat-sub-label">people verifying</span>
         </div>
 
         <div class="stat-counter-card">
           <strong class="stat-big-val">6 min</strong>
-          <span class="stat-sub-label">tiempo de validación</span>
+          <span class="stat-sub-label">validation time</span>
         </div>
       </div>
 
@@ -60,9 +60,9 @@
       <div class="section-lead-row">
         <div class="section-lead-text">
           <span class="zone-label">CERCA DE MIRAFLORES</span>
-          <h3 class="section-h3">Reportes por verificar</h3>
+          <h3 class="section-h3">Reports to verify</h3>
         </div>
-        <span class="pending-pill-badge">{{ pendingCount }} pendientes</span>
+        <span class="pending-pill-badge">{{ pendingCount }} pending</span>
       </div>
 
       <!-- Grilla de Tarjetas de Reportes -->
@@ -80,30 +80,30 @@
           <!-- Comparativa de Precio Publicado vs Reportado -->
           <div class="price-comparison-box">
             <div class="price-col">
-              <span class="price-col-label">Precio publicado</span>
+              <span class="price-col-label">Published price</span>
               <span class="price-col-value">S/ {{ r.publishedPrice.toFixed(2) }}</span>
             </div>
 
             <div class="price-col">
-              <span class="price-col-label">Precio reportado</span>
+              <span class="price-col-label">Reported price</span>
               <span class="price-col-value reported-val">S/ {{ r.reportedPrice.toFixed(2) }}</span>
             </div>
           </div>
 
-          <!-- ESTADO 1: PENDIENTE (Botones No coincide / Confirmar precio) -->
+          <!-- ESTADO 1: PENDIENTE (Botones Does not match / Confirm price) -->
           <div *ngIf="r.status === 'pending'" class="card-actions-row">
-            <button class="btn-vote-reject" (click)="rejectReport(r)">No coincide</button>
-            <button class="btn-vote-confirm" (click)="confirmReport(r)">Confirmar precio</button>
+            <button class="btn-vote-reject" (click)="rejectReport(r)">Does not match</button>
+            <button class="btn-vote-confirm" (click)="confirmReport(r)">Confirm price</button>
           </div>
 
           <!-- ESTADO 2: CONFIRMADO (VERIFICACION-CONFIRMADO) -->
           <div *ngIf="r.status === 'confirmed'" class="feedback-banner banner-confirmed">
-            <span>Reporte confirmado. Gracias por tu aporte.</span>
+            <span>Report confirmed. Thank you for contributing.</span>
           </div>
 
           <!-- ESTADO 3: ENVIADO A REVISIÓN (VERIFICACION-DENEGADO) -->
           <div *ngIf="r.status === 'rejected'" class="feedback-banner banner-rejected">
-            <span>Reporte enviado a revisión.</span>
+            <span>Report sent for review.</span>
           </div>
 
           <!-- Pie de validación social -->
