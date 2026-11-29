@@ -1,21 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TEST_PROVIDERS } from '../../shared/testing/test-providers';
 import { Verification } from './verification';
 
 describe('Verification', () => {
-  let component: Verification;
   let fixture: ComponentFixture<Verification>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Verification],
+      providers: TEST_PROVIDERS,
     }).compileComponents();
 
     fixture = TestBed.createComponent(Verification);
-    component = fixture.componentInstance;
     await fixture.whenStable();
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(fixture.componentInstance).toBeTruthy();
   });
 });
