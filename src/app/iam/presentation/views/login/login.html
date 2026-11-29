@@ -97,13 +97,13 @@
           </div>
         </div>
 
-        @if (errorMessage) {
-          <p role="alert" style="color:#dc2626;font-size:13px;margin:0 0 12px;">{{ errorMessage | translate }}</p>
+        @if (errorMessage()) {
+          <p role="alert" style="color:#dc2626;font-size:13px;margin:0 0 12px;">{{ errorMessage() | translate }}</p>
         }
 
-        <button type="submit" class="submit-btn" [disabled]="loading">
+        <button type="submit" class="submit-btn" [disabled]="loading()">
           <span>
-            {{ (loading ? 'login.signingIn' : (userRole === 'buyer' ? 'login.submitBuyer' : 'login.submitMerchant')) | translate }}          </span>
+            {{ (loading() ? 'login.signingIn' : (userRole === 'buyer' ? 'login.submitBuyer' : 'login.submitMerchant')) | translate }}          </span>
           <mat-icon aria-hidden="true">arrow_forward</mat-icon>
         </button>
       </form>

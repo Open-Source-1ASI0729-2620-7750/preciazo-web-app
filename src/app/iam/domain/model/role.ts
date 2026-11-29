@@ -1,0 +1,1 @@
+export type Role = 'ROLE_BUYER' | 'ROLE_MERCHANT';

@@ -9,15 +9,20 @@ import { provideRouter, withHashLocation } from '@angular/router';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { routes } from './app.routes';
-import { authInterceptor } from './core/auth.interceptor';
+import { iamInterceptor } from './iam/infrastructure/iam.interceptor';
+import { languageInterceptor } from './shared/infrastructure/language.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withHashLocation()),
-    provideHttpClient(withXhr(), withInterceptors([authInterceptor])),
+    provideHttpClient(withXhr(), withInterceptors([languageInterceptor, iamInterceptor])),
     provideTranslateService({
-      loader: provideTranslateHttpLoader({ prefix: './i18n/', suffix: '.json' }),
+      loader: provideTranslateHttpLoader({
+        prefix: './i18n/',
+        suffix: '.json',
+        useHttpBackend: true,
+      }),
       fallbackLang: 'en',
     }),
     provideAppInitializer(() => {

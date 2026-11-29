@@ -19,7 +19,7 @@
     "submitMerchant": "Sign in as Merchant",
     "signingIn": "Signing in...",
     "demoNote": "Demo accounts seeded on backend — or register a new account.",
-    "offlineFallback": "Backend unreachable — entered offline preview mode.",
+    "serverError": "Could not reach the server. Please try again later.",
     "invalidCreds": "Invalid email or password."
   },
   "nav": {

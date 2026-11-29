@@ -19,7 +19,7 @@
     "submitMerchant": "Ingresar como Comerciante",
     "signingIn": "Ingresando...",
     "demoNote": "Cuentas de prueba sembradas en el backend.",
-    "offlineFallback": "Backend no disponible — modo vista previa activado.",
+    "serverError": "No se pudo conectar con el servidor. Inténtalo más tarde.",
     "invalidCreds": "Correo electrónico o contraseña incorrectos."
   },
   "nav": {

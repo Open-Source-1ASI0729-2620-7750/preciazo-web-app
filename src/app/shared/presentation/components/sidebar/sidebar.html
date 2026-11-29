@@ -66,10 +66,10 @@
     </div>
     <div class="sidebar-footer">
       <div class="user-profile">
-        <div class="avatar-circle" aria-hidden="true">{{ auth.initials }}</div>
+        <div class="avatar-circle" aria-hidden="true">{{ iamStore.currentUser()?.initials }}</div>
         <div class="user-details">
-          <span class="name">{{ auth.session()?.fullName || 'Carlos Mendoza' }}</span>
-          <span class="role">{{ 'role.buyer' | translate }}</span>
+          <span class="name">{{ iamStore.currentUser()?.fullName }}</span>
+          <span class="role">{{ (iamStore.isMerchant() ? 'role.merchant' : 'role.buyer') | translate }}</span>
         </div>
       </div>
       <button class="btn-logout" (click)="logout()" [attr.aria-label]="'nav.logout' | translate" [title]="'nav.logout' | translate">

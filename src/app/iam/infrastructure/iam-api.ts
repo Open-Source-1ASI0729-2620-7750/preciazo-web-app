@@ -1,0 +1,25 @@
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { BaseApi } from '../../shared/infrastructure/base-api';
+import { SignInCommand } from '../domain/model/sign-in.command';
+import { SignUpCommand } from '../domain/model/sign-up.command';
+import { SignInApiEndpoint } from './sign-in-api-endpoint';
+import { SignInAssembler } from './sign-in-assembler';
+import { SignInResource } from './sign-in-response';
+import { SignUpApiEndpoint } from './sign-up-api-endpoint';
+import { SignUpAssembler } from './sign-up-assembler';
+import { SignUpResource } from './sign-up-response';
+
+@Injectable({ providedIn: 'root' })
+export class IamApi extends BaseApi {
+  readonly #signInEndpoint = new SignInApiEndpoint(this.http, new SignInAssembler());
+  readonly #signUpEndpoint = new SignUpApiEndpoint(this.http, new SignUpAssembler());
+
+  signIn(signInCommand: SignInCommand): Observable<SignInResource> {
+    return this.#signInEndpoint.signIn(signInCommand);
+  }
+
+  signUp(signUpCommand: SignUpCommand): Observable<SignUpResource> {
+    return this.#signUpEndpoint.signUp(signUpCommand);
+  }
+}
