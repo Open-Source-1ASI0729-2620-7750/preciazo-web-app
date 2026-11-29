@@ -32,11 +32,12 @@
 
       <!-- ================= PESTAÑA: LISTA ACTIVA ================= -->
       <section *ngIf="activeTab === 'activa'" class="tab-content">
+        <p *ngIf="store.error()" role="alert" style="color:#dc2626;font-size:13px;margin:0 0 12px;">{{ store.error() }}</p>
         <!-- Título de Canasta y botón Ir de Compras / Modo Compra -->
         <div class="list-title-bar">
           <div class="title-details">
             <h2>Biweekly Basket</h2>
-            <span>{{ products.length }} productos</span>
+            <span>{{ products().length }} productos</span>
           </div>
 
           <button
@@ -96,30 +97,10 @@
           </div>
         </div>
 
-        <!-- Tarjeta: Sugerencia de Sustituto Más Económico (LISTAS-ACTIVA) -->
-        <div *ngIf="showSubstituteCard" class="substitute-card">
-          <div class="substitute-content">
-            <div class="bulb-icon-wrapper">
-              <mat-icon>lightbulb</mat-icon>
-            </div>
-            <div class="substitute-text">
-              <strong class="sub-headline">Sustituto más económico</strong>
-              <p class="sub-body">
-                Detergente Genérico 500g a <span class="highlight-teal">S/ 4.50</span> en vez de S/ 6.90 —
-                <strong class="highlight-teal">ahorra S/ 2.40</strong>
-              </p>
-            </div>
-          </div>
-          <div class="substitute-actions">
-            <button class="btn-swap-accept" (click)="applySubstitute()">Aceptar cambio</button>
-            <button class="btn-swap-ignore" (click)="dismissSubstitute()">Ignorar</button>
-          </div>
-        </div>
-
         <!-- Listado de Artículos -->
         <div class="products-list">
           <div
-            *ngFor="let p of products"
+            *ngFor="let p of products()"
             class="product-row"
             [class.checked-row]="p.checked && isShoppingMode">
 
@@ -128,7 +109,8 @@
               <input
                 *ngIf="isShoppingMode"
                 type="checkbox"
-                [(ngModel)]="p.checked"
+                [ngModel]="p.checked"
+                (ngModelChange)="setChecked(p.id, $event)"
                 class="checkbox-styled">
 
               <div>
@@ -199,16 +181,14 @@
       <section *ngIf="activeTab === 'guardadas'" class="tab-content">
         <p class="saved-subheading">Plantillas y listas guardadas</p>
         <div class="saved-cards-stack">
-          <div *ngFor="let s of savedLists" class="saved-list-card">
+          <div *ngFor="let s of savedLists()" class="saved-list-card">
             <div class="saved-left">
               <div class="title-with-pill">
                 <strong>{{ s.name }}</strong>
-                <!-- Badge condicional: celeste para plantilla y amarillo para borrador -->
-                <span class="tag-pill" [ngClass]="s.tagType === 'clonable' ? 'pill-blue' : 'pill-yellow'">
+                <span class="tag-pill pill-blue">
                   {{ s.tag }}
                 </span>
               </div>
-              <span class="saved-budget">Budget: S/ {{ s.budget.toFixed(2) }}</span>
             </div>
             <button class="btn-use-list" (click)="useSavedList(s)">Usar</button>
           </div>
