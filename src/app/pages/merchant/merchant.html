@@ -11,7 +11,7 @@
 
       <div class="location-badge">
         <mat-icon>storefront</mat-icon>
-        <span>Metro Miraflores</span>
+        <span>{{ storeData.businessName || 'Merchant Store' }}</span>
       </div>
 
       <!-- Opciones del Merchant -->
@@ -55,13 +55,13 @@
       <div class="user-profile">
         <div class="avatar-circle">MM</div>
         <div class="user-details">
-          <span class="name">Metro Miraflores..</span>
+          <span class="name">{{ storeData.businessName || 'Merchant' }}</span>
           <span class="role">Merchant</span>
         </div>
       </div>
-      <a routerLink="/login" class="btn-logout" title="Cerrar sesión">
+      <button type="button" (click)="signOut()" class="btn-logout" title="Cerrar sesión">
         <mat-icon>logout</mat-icon>
-      </a>
+      </button>
     </div>
   </aside>
 
@@ -101,13 +101,21 @@
               <mat-icon>storefront</mat-icon>
             </div>
             <div>
-              <strong>Metro Miraflores</strong>
-              <p>RUC 20100070970 · Av. Benavides 1944</p>
+              <strong>{{ storeData.businessName || 'Configure your store' }}</strong>
+              <p *ngIf="storeData.ruc">RUC {{ storeData.ruc }} · {{ storeData.address }}</p>
             </div>
           </div>
-          <span class="ruc-verified-pill">
+          <span class="ruc-verified-pill" *ngIf="storeData.ruc">
             <mat-icon>check_circle</mat-icon> RUC Verificado
           </span>
+        </div>
+
+        <div *ngIf="errorMessage" role="alert" style="margin:12px 0;padding:10px 14px;border-radius:8px;background:#fee2e2;color:#991b1b;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+          <span>{{ errorMessage }}</span>
+          <button type="button" (click)="loadAll()" style="padding:4px 10px;border-radius:6px;border:1px solid #991b1b;background:#fff;color:#991b1b;cursor:pointer;">Retry</button>
+        </div>
+        <div *ngIf="statusMessage" role="status" style="margin:12px 0;padding:10px 14px;border-radius:8px;background:#ecfdf5;color:#065f46;">
+          {{ statusMessage }}
         </div>
 
         <div class="merchant-nav-tabs">
@@ -287,21 +295,22 @@
           <div class="data-fields-column">
             <div class="data-group">
               <label>Razón Social</label>
-              <strong>{{ storeData.businessName }}</strong>
+              <input type="text" [(ngModel)]="storeData.businessName" class="input-form-control" placeholder="Bodega Don Alberto S.A.C.">
             </div>
             <div class="data-group">
               <label>Dirección</label>
-              <strong>{{ storeData.address }}</strong>
+              <input type="text" [(ngModel)]="storeData.address" class="input-form-control" placeholder="Calle San Martín 380, Miraflores">
             </div>
             <div class="data-group">
               <label>Teléfono</label>
-              <strong>{{ storeData.phone }}</strong>
+              <input type="text" [(ngModel)]="storeData.phone" class="input-form-control" placeholder="+51 1 610-8888">
             </div>
             <div class="data-group">
               <label>RUC del establecimiento</label>
-              <input type="text" [value]="storeData.ruc" class="input-ruc-readonly" readonly>
-              <small class="ruc-caption">11/11 · Ingresa 11 dígitos numéricos</small>
+              <input type="text" [(ngModel)]="storeData.ruc" class="input-form-control" placeholder="20601234567">
+              <small class="ruc-caption">11 dígitos numéricos</small>
             </div>
+            <button type="button" class="btn-save-teal" (click)="saveStoreProfile()">Guardar datos de tienda</button>
           </div>
         </div>
 

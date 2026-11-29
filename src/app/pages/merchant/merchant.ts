@@ -1,9 +1,11 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
+import { HttpErrorResponse } from '@angular/common/http';
 import { MerchantAnalyticsDto, PreciazoApiService } from '../../core/preciazo-api.service';
+import { IamStore } from '../../iam/application/iam.store';
 
 export interface InventoryItem {
   id: number;
@@ -28,48 +30,51 @@ export interface PromotionItem {
 @Component({
   selector: 'app-merchant',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, MatIconModule],
+  imports: [CommonModule, FormsModule, MatIconModule],
   templateUrl: './merchant.html',
   styleUrl: './merchant.css',
 })
 export class Merchant implements OnInit {
   private readonly api = inject(PreciazoApiService);
+  private readonly iamStore = inject(IamStore);
+  private readonly router = inject(Router);
 
   activeTab: 'metrics' | 'inventory' | 'promotions' | 'data' = 'metrics';
   analytics: MerchantAnalyticsDto | null = null;
+  errorMessage = '';
+  statusMessage = '';
+  storeMissing = false;
 
   storeData = {
-    businessName: 'Bodega Don Alberto S.A.C.',
-    address: 'Calle San Martín 380, Miraflores',
-    phone: '+51 1 610-8888',
-    ruc: '20601234567',
-    scheduleWeek: '08:00 – 22:00',
-    scheduleSat: '08:00 – 21:00',
-    scheduleSun: '09:00 – 19:00',
+    businessName: '',
+    address: '',
+    phone: '',
+    ruc: '',
+    scheduleWeek: '08:00 - 22:00',
+    scheduleSat: '08:00 - 21:00',
+    scheduleSun: '09:00 - 19:00',
   };
 
-  inventory: InventoryItem[] = [
-    { id: 1, name: 'Leche Evaporada', category: 'Lácteos', status: 'Disponible', price: 3.2, unitText: 'S/ 3.20 / unid.' },
-    { id: 2, name: 'Arroz Extra', category: 'Granos', status: 'Disponible', price: 7.6, unitText: 'S/ 7.60 / unid.' },
-    { id: 3, name: 'Aceite Vegetal 1L', category: 'Abarrotes', status: 'Disponible', price: 8.7, unitText: 'S/ 8.70 / unid.' },
-    { id: 4, name: 'Azúcar Rubia 1kg', category: 'Abarrotes', status: 'Disponible', price: 4.5, unitText: 'S/ 4.50 / unid.' },
-    { id: 5, name: 'Detergente 500g', category: 'Limpieza', status: 'Agotado', price: 6.9, unitText: 'S/ 6.90 / unid.' },
-  ];
-
-  promotions: PromotionItem[] = [
-    { id: 1, productName: 'Aceite Vegetal 1L', promoPrice: 7.5, originalPrice: 8.9, discountBadge: '-16%', expiredText: 'Activa', consultsText: '124 consultas' },
-    { id: 2, productName: 'Arroz Extra 2kg', promoPrice: 6.9, originalPrice: 7.8, discountBadge: '-12%', expiredText: 'Activa', consultsText: '89 consultas' },
-  ];
+  inventory: InventoryItem[] = [];
+  promotions: PromotionItem[] = [];
 
   showNewPromoModal = false;
-  newPromoProduct = 'Leche Evaporada';
+  newPromoProduct = '';
   newPromoPrice: number | null = null;
   newPromoStartDate = '';
   newPromoEndDate = '';
 
   ngOnInit(): void {
+    this.loadAll();
+  }
+
+  loadAll(): void {
+    this.errorMessage = '';
+    this.storeMissing = false;
+
     this.api.getMerchantStore().subscribe({
       next: (s) => {
+        this.storeMissing = false;
         this.storeData = {
           businessName: s.businessName,
           address: s.address,
@@ -79,14 +84,27 @@ export class Merchant implements OnInit {
           scheduleSat: s.scheduleSat,
           scheduleSun: s.scheduleSun,
         };
+        this.loadStoreResources();
       },
-      error: () => {},
+      error: (err: unknown) => {
+        if (err instanceof HttpErrorResponse && err.status === 404) {
+          this.storeMissing = true;
+          this.activeTab = 'data';
+          this.inventory = [];
+          this.promotions = [];
+          this.analytics = null;
+          this.statusMessage = 'Complete and save your store profile to activate inventory and promotions.';
+        } else {
+          this.errorMessage = 'Could not load merchant store data from the server. Please retry.';
+        }
+      },
     });
+  }
 
+  private loadStoreResources(): void {
     this.api.getMerchantInventory().subscribe({
       next: (items) => {
-        if (!items?.length) return;
-        this.inventory = items.map((i) => ({
+        this.inventory = (items ?? []).map((i) => ({
           id: i.id,
           name: i.productName,
           category: i.category,
@@ -94,14 +112,18 @@ export class Merchant implements OnInit {
           price: i.price,
           unitText: i.unitText,
         }));
+        if (!this.newPromoProduct && this.inventory.length > 0) {
+          this.newPromoProduct = this.inventory[0].name;
+        }
       },
-      error: () => {},
+      error: () => {
+        this.errorMessage = 'Could not load merchant inventory. Please retry.';
+      },
     });
 
     this.api.getMerchantPromotions().subscribe({
       next: (promos) => {
-        if (!promos?.length) return;
-        this.promotions = promos.map((p) => ({
+        this.promotions = (promos ?? []).map((p) => ({
           id: p.id,
           productName: p.productName,
           promoPrice: p.promoPrice,
@@ -111,7 +133,9 @@ export class Merchant implements OnInit {
           consultsText: `${p.consultsCount} consultas`,
         }));
       },
-      error: () => {},
+      error: () => {
+        this.errorMessage = 'Could not load merchant promotions. Please retry.';
+      },
     });
 
     this.api.getMerchantAnalytics().subscribe({
@@ -122,59 +146,103 @@ export class Merchant implements OnInit {
 
   setTab(tab: 'metrics' | 'inventory' | 'promotions' | 'data'): void {
     this.activeTab = tab;
+    this.errorMessage = '';
+    this.statusMessage = '';
   }
 
   toggleStatus(item: InventoryItem): void {
-    item.status = item.status === 'Disponible' ? 'Agotado' : 'Disponible';
-    const backendStatus = item.status === 'Disponible' ? 'AVAILABLE' : 'OUT_OF_STOCK';
-    this.api.updateMerchantInventory(item.id, { status: backendStatus }).subscribe({ error: () => {} });
+    this.errorMessage = '';
+    this.statusMessage = '';
+    const nextBackendStatus = item.status === 'Disponible' ? 'OUT_OF_STOCK' : 'AVAILABLE';
+    this.api.updateMerchantInventory(item.id, { status: nextBackendStatus }).subscribe({
+      next: (updated) => {
+        item.status = updated.status === 'AVAILABLE' ? 'Disponible' : 'Agotado';
+        item.price = updated.price;
+        item.unitText = updated.unitText;
+        this.statusMessage = 'Inventory item updated.';
+      },
+      error: () => {
+        this.errorMessage = 'Could not update inventory item on the server. Please retry.';
+      },
+    });
   }
 
   saveStoreProfile(): void {
-    this.api.updateMerchantStore(this.storeData).subscribe({ error: () => {} });
+    this.errorMessage = '';
+    this.statusMessage = '';
+    this.api.updateMerchantStore(this.storeData).subscribe({
+      next: (saved) => {
+        this.storeMissing = false;
+        this.storeData = {
+          businessName: saved.businessName,
+          address: saved.address,
+          phone: saved.phone,
+          ruc: saved.ruc,
+          scheduleWeek: saved.scheduleWeek,
+          scheduleSat: saved.scheduleSat,
+          scheduleSun: saved.scheduleSun,
+        };
+        this.statusMessage = 'Store profile saved.';
+        this.loadStoreResources();
+      },
+      error: () => {
+        this.errorMessage = 'Could not save store profile. Verify all fields and retry.';
+      },
+    });
   }
 
   savePromotion(): void {
-    if (this.newPromoPrice && this.newPromoPrice > 0) {
-      const promoPrice = Number(this.newPromoPrice.toFixed(2));
-      this.api
-        .createMerchantPromotion({
-          productName: this.newPromoProduct,
-          promoPrice,
-          startDate: this.newPromoStartDate || undefined,
-          endDate: this.newPromoEndDate || undefined,
-        })
-        .subscribe({
-          next: (saved) => {
-            this.promotions.unshift({
-              id: saved.id,
-              productName: saved.productName,
-              promoPrice: saved.promoPrice,
-              originalPrice: saved.originalPrice,
-              discountBadge: `-${saved.discountPercent}%`,
-              expiredText: 'Activa',
-              consultsText: '0 consultas',
-            });
-          },
-          error: () => {
-            this.promotions.unshift({
-              id: Date.now(),
-              productName: this.newPromoProduct,
-              promoPrice,
-              originalPrice: Number((promoPrice * 1.2).toFixed(2)),
-              discountBadge: '-20%',
-              expiredText: 'Activa',
-              consultsText: '0 consultas',
-            });
-          },
-        });
-      this.newPromoPrice = null;
-      this.showNewPromoModal = false;
+    if (!this.newPromoProduct.trim() || !this.newPromoPrice || this.newPromoPrice <= 0) {
+      this.errorMessage = 'Select a product and enter a valid promotional price.';
+      return;
     }
+    this.errorMessage = '';
+    this.statusMessage = '';
+    const promoPrice = Number(this.newPromoPrice.toFixed(2));
+    this.api
+      .createMerchantPromotion({
+        productName: this.newPromoProduct.trim(),
+        promoPrice,
+        startDate: this.newPromoStartDate || undefined,
+        endDate: this.newPromoEndDate || undefined,
+      })
+      .subscribe({
+        next: (saved) => {
+          this.promotions.unshift({
+            id: saved.id,
+            productName: saved.productName,
+            promoPrice: saved.promoPrice,
+            originalPrice: saved.originalPrice,
+            discountBadge: `-${saved.discountPercent}%`,
+            expiredText: saved.status === 'ACTIVE' ? 'Activa' : 'Expirada',
+            consultsText: `${saved.consultsCount} consultas`,
+          });
+          this.newPromoPrice = null;
+          this.showNewPromoModal = false;
+          this.statusMessage = 'Promotion published.';
+        },
+        error: () => {
+          this.errorMessage = 'Could not publish promotion on the server. Please retry.';
+        },
+      });
   }
 
   removePromotion(id: number): void {
-    this.promotions = this.promotions.filter((p) => p.id !== id);
-    this.api.deleteMerchantPromotion(id).subscribe({ error: () => {} });
+    this.errorMessage = '';
+    this.statusMessage = '';
+    this.api.deleteMerchantPromotion(id).subscribe({
+      next: () => {
+        this.promotions = this.promotions.filter((p) => p.id !== id);
+        this.statusMessage = 'Promotion removed.';
+      },
+      error: () => {
+        this.errorMessage = 'Could not delete promotion on the server. Please retry.';
+      },
+    });
+  }
+
+  signOut(): void {
+    this.iamStore.signOut();
+    this.router.navigate(['/login']).then();
   }
 }

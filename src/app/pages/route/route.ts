@@ -36,6 +36,7 @@ export class Route implements OnInit {
   totalTime = '34 min';
   totalSavings = 6.0;
   routingSource = 'OSRM_OPENSTREETMAP';
+  errorMessage = '';
   private excludedStores: string[] = [];
 
   stops: RouteStopItem[] = [
@@ -113,8 +114,15 @@ export class Route implements OnInit {
           confirmed: false,
         }));
       },
-      error: () => {},
+      error: () => {
+        this.errorMessage = 'Could not calculate route from the server. Please retry.';
+      },
     });
+  }
+
+  retryRoute(): void {
+    this.errorMessage = '';
+    this.fetchOptimizedRoute();
   }
 
   setTransportMode(mode: 'walk' | 'bus' | 'car'): void {

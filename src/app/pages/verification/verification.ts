@@ -59,11 +59,17 @@ export class Verification implements OnInit {
     },
   ];
 
+  errorMessage = '';
+
   ngOnInit(): void {
+    this.loadReports();
+  }
+
+  loadReports(): void {
+    this.errorMessage = '';
     this.api.getVerifications().subscribe({
       next: (list) => {
-        if (!list?.length) return;
-        this.reports = list.map((r) => ({
+        this.reports = (list ?? []).map((r) => ({
           id: r.id,
           store: r.storeName,
           timeAgo: 'Recent',
@@ -74,7 +80,9 @@ export class Verification implements OnInit {
           status: r.status.toLowerCase() as 'pending' | 'confirmed' | 'rejected',
         }));
       },
-      error: () => {},
+      error: () => {
+        this.errorMessage = 'Could not load price verifications from the server. Please retry.';
+      },
     });
   }
 
@@ -83,12 +91,27 @@ export class Verification implements OnInit {
   }
 
   confirmReport(report: VerificationCardItem): void {
-    report.status = 'confirmed';
-    this.api.confirmVerification(report.id).subscribe({ error: () => {} });
+    this.errorMessage = '';
+    this.api.confirmVerification(report.id).subscribe({
+      next: (updated) => {
+        report.status = updated.status.toLowerCase() as 'pending' | 'confirmed' | 'rejected';
+        report.confirmedByText = `${updated.confirmationsCount} confirmations`;
+      },
+      error: () => {
+        this.errorMessage = 'Could not confirm the price report. Please retry.';
+      },
+    });
   }
 
   rejectReport(report: VerificationCardItem): void {
-    report.status = 'rejected';
-    this.api.rejectVerification(report.id).subscribe({ error: () => {} });
+    this.errorMessage = '';
+    this.api.rejectVerification(report.id).subscribe({
+      next: (updated) => {
+        report.status = updated.status.toLowerCase() as 'pending' | 'confirmed' | 'rejected';
+      },
+      error: () => {
+        this.errorMessage = 'Could not reject the price report. Please retry.';
+      },
+    });
   }
 }

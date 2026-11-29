@@ -40,6 +40,8 @@ export class Compare implements OnInit {
   reportProduct = 'Arroz Extra 2kg';
   reportPrice: number | null = null;
   reportSuccessMessage = '';
+  reportErrorMessage = '';
+  comparisonError = '';
 
   storeSummaries = [
     { rank: '#1 · 0.3 km', name: 'Metro', total: 47.8, available: '7/7 disp.', isBest: true },
@@ -117,7 +119,9 @@ export class Compare implements OnInit {
           }));
         }
       },
-      error: () => {},
+      error: () => {
+        this.comparisonError = 'Could not refresh basket comparison from the server. Please retry.';
+      },
     });
   }
 
@@ -133,6 +137,7 @@ export class Compare implements OnInit {
   openReportModal(): void {
     this.showReportModal = true;
     this.reportSuccessMessage = '';
+    this.reportErrorMessage = '';
   }
 
   closeReportModal(): void {
@@ -141,6 +146,8 @@ export class Compare implements OnInit {
 
   submitReport(): void {
     if (this.reportPrice && this.reportPrice > 0) {
+      this.reportErrorMessage = '';
+      this.reportSuccessMessage = '';
       this.api
         .createVerification({
           storeName: this.reportStore,
@@ -149,7 +156,9 @@ export class Compare implements OnInit {
         })
         .subscribe({
           next: () => this.finishReport(),
-          error: () => this.finishReport(),
+          error: () => {
+            this.reportErrorMessage = 'Could not submit the price report. Please retry.';
+          },
         });
     }
   }

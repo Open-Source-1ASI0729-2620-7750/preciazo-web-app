@@ -42,6 +42,10 @@ export class Login implements OnInit {
   }
 
   onLogin(): void {
+    if (!this.email.trim() || !this.password) {
+      this.errorMessage.set('login.invalidCreds');
+      return;
+    }
     this.loading.set(true);
     this.errorMessage.set('');
     const command = new SignInCommand({ email: this.email.trim(), password: this.password });
@@ -59,6 +63,5 @@ export class Login implements OnInit {
         );
       },
     });
-    if (!this.email.trim() || !this.password) return;
   }
 }
