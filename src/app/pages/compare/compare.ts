@@ -1,28 +1,52 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
+import { TranslatePipe } from '@ngx-translate/core';
 import { SidebarComponent } from '../../shared/presentation/components/sidebar/sidebar';
-import { PreciazoApiService } from '../../core/preciazo-api.service';
+import { BasketComparisonDto, PreciazoApiService } from '../../core/preciazo-api.service';
+import { ShoppingStore } from '../../shopping/application/shopping.store';
+import { ShoppingListItem } from '../../shopping/domain/model/shopping-list-item.entity';
+
+export interface StoreOfferCell {
+  storeName: string;
+  price: number;
+  lineTotal: number;
+  unitPrice: string;
+  statusKey: 'available' | 'lowStock' | 'outOfStock';
+  statusClass: string;
+  isBest: boolean;
+  isUnavailable: boolean;
+}
 
 export interface ComparisonRow {
   name: string;
   unit: string;
-  metro: { price: number; unitPrice: string; status: 'Disponible' | 'Stock Bajo' | 'Agotado'; isBest?: boolean };
-  tottus: { price: number; unitPrice: string; status: 'Disponible' | 'Stock Bajo' | 'Agotado'; isBest?: boolean };
-  wong: { price: number; unitPrice: string; status: 'Disponible' | 'Stock Bajo' | 'Agotado'; isBest?: boolean };
+  quantity: number;
+  offersByStore: Record<string, StoreOfferCell>;
+}
+
+export interface StoreSummaryView {
+  rank: string;
+  name: string;
+  total: number;
+  availableItems: number;
+  totalItems: number;
+  isBest: boolean;
+  isPartial: boolean;
 }
 
 @Component({
   selector: 'app-compare',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, MatIconModule, SidebarComponent],
+  imports: [CommonModule, FormsModule, MatIconModule, TranslatePipe, SidebarComponent],
   templateUrl: './compare.html',
   styleUrl: './compare.css',
 })
 export class Compare implements OnInit {
   private readonly api = inject(PreciazoApiService);
+  private readonly cdr = inject(ChangeDetectorRef);
+  protected readonly shoppingStore = inject(ShoppingStore);
 
   showFilters = false;
   showUnitPrice = false;
@@ -35,94 +59,217 @@ export class Compare implements OnInit {
     { name: 'Plaza Vea', active: false },
   ];
 
+  isLoading = true;
+  comparisonError = '';
+  usingCatalogFallback = false;
+  activeListName = '';
+
+  storeSummaries: StoreSummaryView[] = [];
+  comparisonData: ComparisonRow[] = [];
+
   showReportModal = false;
   reportStore = 'Metro';
-  reportProduct = 'Arroz Extra 2kg';
+  reportProduct = '';
   reportPrice: number | null = null;
   reportSuccessMessage = '';
   reportErrorMessage = '';
-  comparisonError = '';
 
-  storeSummaries = [
-    { rank: '#1 · 0.3 km', name: 'Metro', total: 47.8, available: '7/7 disp.', isBest: true },
-    { rank: '#2 · 1.2 km', name: 'Tottus', total: 51.2, available: '7/7 disp.', isBest: false },
-    { rank: '#3 · 0.7 km', name: 'Wong', total: 54.9, available: '6/7 disp.', isBest: false },
-  ];
+  private latestApiResponse: BasketComparisonDto | null = null;
 
-  comparisonData: ComparisonRow[] = [
-    {
-      name: 'Arroz Extra 2kg',
-      unit: 'kg',
-      metro: { price: 7.8, unitPrice: 'S/ 3.90/kg', status: 'Disponible', isBest: true },
-      tottus: { price: 8.2, unitPrice: 'S/ 4.10/kg', status: 'Disponible' },
-      wong: { price: 8.6, unitPrice: 'S/ 4.30/kg', status: 'Disponible' },
-    },
-    {
-      name: 'Aceite Vegetal 1L',
-      unit: 'L',
-      metro: { price: 8.9, unitPrice: 'S/ 8.90/L', status: 'Disponible', isBest: true },
-      tottus: { price: 9.1, unitPrice: 'S/ 9.10/L', status: 'Disponible' },
-      wong: { price: 9.5, unitPrice: 'S/ 9.50/L', status: 'Stock Bajo' },
-    },
-    {
-      name: 'Azúcar Rubia 1kg',
-      unit: 'kg',
-      metro: { price: 4.5, unitPrice: 'S/ 4.50/kg', status: 'Disponible', isBest: true },
-      tottus: { price: 4.8, unitPrice: 'S/ 4.80/kg', status: 'Stock Bajo' },
-      wong: { price: 5.1, unitPrice: 'S/ 5.10/kg', status: 'Disponible' },
-    },
-    {
-      name: 'Leche Evap. x3',
-      unit: 'lata',
-      metro: { price: 9.6, unitPrice: 'S/ 3.20/lata', status: 'Stock Bajo', isBest: true },
-      tottus: { price: 10.2, unitPrice: 'S/ 3.40/lata', status: 'Disponible' },
-      wong: { price: 10.8, unitPrice: 'S/ 3.60/lata', status: 'Disponible' },
-    },
-    {
-      name: 'Fideos x2',
-      unit: 'paq.',
-      metro: { price: 5.6, unitPrice: 'S/ 2.80/paq.', status: 'Disponible' },
-      tottus: { price: 5.2, unitPrice: 'S/ 2.60/paq.', status: 'Disponible', isBest: true },
-      wong: { price: 5.8, unitPrice: 'S/ 2.90/paq.', status: 'Disponible' },
-    },
-    {
-      name: 'Detergente 500g',
-      unit: 'unid.',
-      metro: { price: 6.9, unitPrice: 'S/ 6.90/unid.', status: 'Disponible', isBest: true },
-      tottus: { price: 7.5, unitPrice: 'S/ 7.50/unid.', status: 'Disponible' },
-      wong: { price: 7.9, unitPrice: 'S/ 7.90/unid.', status: 'Disponible' },
-    },
-    {
-      name: 'Pan de Molde',
-      unit: 'unid.',
-      metro: { price: 4.5, unitPrice: 'S/ 4.50/unid.', status: 'Disponible', isBest: true },
-      tottus: { price: 6.2, unitPrice: 'S/ 6.20/unid.', status: 'Disponible' },
-      wong: { price: 0.0, unitPrice: '—', status: 'Agotado' },
-    },
-  ];
+  constructor() {
+    effect(() => {
+      const lists = this.shoppingStore.lists();
+      const activeId = this.shoppingStore.activeListId();
+      const activeItems = this.shoppingStore.items();
+      const activeList = lists.find((l) => l.id === activeId) ?? lists[0];
+      this.activeListName = activeList?.name ?? '';
+      if (this.latestApiResponse) {
+        this.rebuildViewFromResponse(this.latestApiResponse, activeItems);
+        this.cdr.markForCheck();
+      }
+    });
+  }
 
   ngOnInit(): void {
+    if (this.shoppingStore.lists().length === 0) {
+      this.shoppingStore.loadLists();
+    }
     this.loadComparison();
   }
 
   loadComparison(): void {
+    this.isLoading = true;
+    this.comparisonError = '';
     const activeStores = this.stores.filter((s) => s.active).map((s) => s.name);
+
     this.api.compareBasket(this.maxRadius, activeStores).subscribe({
       next: (res) => {
-        if (res.storeRankings?.length) {
-          this.storeSummaries = res.storeRankings.slice(0, 3).map((r) => ({
-            rank: `#${r.rank} · ${r.distanceKm} km`,
-            name: r.storeName,
-            total: r.basketTotal,
-            available: `${r.availableItems}/${r.totalItems} disp.`,
-            isBest: r.bestOption,
-          }));
-        }
+        this.latestApiResponse = res;
+        this.isLoading = false;
+        this.comparisonError = '';
+        this.rebuildViewFromResponse(res, this.shoppingStore.items());
+        this.cdr.markForCheck();
       },
       error: () => {
-        this.comparisonError = 'Could not refresh basket comparison from the server. Please retry.';
+        this.isLoading = false;
+        this.latestApiResponse = null;
+        this.storeSummaries = [];
+        this.comparisonData = [];
+        this.comparisonError = 'compare.loadError';
+        this.cdr.markForCheck();
       },
     });
+  }
+
+  private rebuildViewFromResponse(res: BasketComparisonDto, listItems: ShoppingListItem[]): void {
+    const rankings = res.storeRankings ?? [];
+    const apiItems = res.items ?? [];
+
+    const matchedPairs: Array<{ apiItem: BasketComparisonDto['items'][number]; quantity: number }> = [];
+    if (listItems.length > 0) {
+      for (const li of listItems) {
+        const match = this.findMatchingCatalogItem(li.productName, apiItems);
+        if (match) {
+          matchedPairs.push({ apiItem: match, quantity: Math.max(1, li.quantity || 1) });
+        }
+      }
+    }
+
+    const useMatched = matchedPairs.length > 0;
+    this.usingCatalogFallback = listItems.length > 0 && !useMatched;
+
+    const sourceRows = useMatched
+      ? matchedPairs
+      : apiItems.map((apiItem) => ({ apiItem, quantity: 1 }));
+
+    const orderedStores = rankings.slice(0, 4);
+    const storeNames = orderedStores.map((r) => r.storeName);
+
+    const rows: ComparisonRow[] = sourceRows.map(({ apiItem, quantity }) => {
+      const offersByStore: Record<string, StoreOfferCell> = {};
+      for (const storeName of storeNames) {
+        const offer = apiItem.offers?.find((o) => o.storeName === storeName);
+        if (!offer || this.isOutOfStock(offer.status) || offer.price <= 0) {
+          offersByStore[storeName] = {
+            storeName,
+            price: 0,
+            lineTotal: 0,
+            unitPrice: '—',
+            statusKey: 'outOfStock',
+            statusClass: 'status-agotado',
+            isBest: false,
+            isUnavailable: true,
+          };
+        } else {
+          const statusKey = this.mapStatusKey(offer.status);
+          offersByStore[storeName] = {
+            storeName,
+            price: offer.price,
+            lineTotal: Number((offer.price * quantity).toFixed(2)),
+            unitPrice: offer.unitPriceLabel || `S/ ${offer.price.toFixed(2)}`,
+            statusKey,
+            statusClass: statusKey === 'lowStock' ? 'status-stock-bajo' : 'status-disponible',
+            isBest: offer.bestPrice,
+            isUnavailable: false,
+          };
+        }
+      }
+      return {
+        name: apiItem.productName,
+        unit: apiItem.unit,
+        quantity,
+        offersByStore,
+      };
+    });
+
+    this.comparisonData = rows;
+
+    if (!this.reportProduct && rows.length > 0) {
+      this.reportProduct = rows[0].name;
+    }
+
+    const totalItems = rows.length;
+    const computedSummaries: StoreSummaryView[] = orderedStores.map((r) => {
+      if (!useMatched) {
+        return {
+          rank: `#${r.rank} · ${r.distanceKm} km`,
+          name: r.storeName,
+          total: Number(r.basketTotal.toFixed(2)),
+          availableItems: r.availableItems,
+          totalItems: r.totalItems,
+          isBest: r.bestOption,
+          isPartial: r.availableItems < r.totalItems,
+        };
+      }
+
+      let sum = 0;
+      let available = 0;
+      for (const row of rows) {
+        const cell = row.offersByStore[r.storeName];
+        if (cell && !cell.isUnavailable) {
+          sum += cell.lineTotal;
+          available += 1;
+        }
+      }
+      return {
+        rank: `#${r.rank} · ${r.distanceKm} km`,
+        name: r.storeName,
+        total: Number(sum.toFixed(2)),
+        availableItems: available,
+        totalItems,
+        isBest: false,
+        isPartial: available < totalItems,
+      };
+    });
+
+    if (useMatched && computedSummaries.length > 0) {
+      computedSummaries.sort((a, b) => {
+        if (a.isPartial !== b.isPartial) return a.isPartial ? 1 : -1;
+        return a.total - b.total;
+      });
+      computedSummaries.forEach((s, idx) => {
+        const original = orderedStores.find((o) => o.storeName === s.name);
+        s.rank = `#${idx + 1} · ${original?.distanceKm ?? 0} km`;
+        s.isBest = idx === 0 && s.availableItems > 0;
+      });
+    }
+
+    this.storeSummaries = computedSummaries;
+  }
+
+  private findMatchingCatalogItem(
+    listProductName: string,
+    apiItems: BasketComparisonDto['items'],
+  ): BasketComparisonDto['items'][number] | undefined {
+    const norm = this.normalize(listProductName);
+    if (!norm) return undefined;
+    return (
+      apiItems.find((i) => this.normalize(i.productName) === norm) ??
+      apiItems.find((i) => {
+        const candidate = this.normalize(i.productName);
+        return candidate.includes(norm) || norm.includes(candidate);
+      })
+    );
+  }
+
+  private normalize(value: string): string {
+    return (value ?? '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim();
+  }
+
+  private isOutOfStock(status: string): boolean {
+    const s = (status ?? '').toLowerCase();
+    return s.includes('agot') || s.includes('out');
+  }
+
+  private mapStatusKey(status: string): 'available' | 'lowStock' | 'outOfStock' {
+    const s = (status ?? '').toLowerCase();
+    if (s.includes('agot') || s.includes('out')) return 'outOfStock';
+    if (s.includes('bajo') || s.includes('low')) return 'lowStock';
+    return 'available';
   }
 
   toggleFilters(): void {
@@ -138,6 +285,9 @@ export class Compare implements OnInit {
     this.showReportModal = true;
     this.reportSuccessMessage = '';
     this.reportErrorMessage = '';
+    if (!this.reportProduct && this.comparisonData.length > 0) {
+      this.reportProduct = this.comparisonData[0].name;
+    }
   }
 
   closeReportModal(): void {
@@ -145,7 +295,7 @@ export class Compare implements OnInit {
   }
 
   submitReport(): void {
-    if (this.reportPrice && this.reportPrice > 0) {
+    if (this.reportPrice && this.reportPrice > 0 && this.reportProduct) {
       this.reportErrorMessage = '';
       this.reportSuccessMessage = '';
       this.api
@@ -157,18 +307,21 @@ export class Compare implements OnInit {
         .subscribe({
           next: () => this.finishReport(),
           error: () => {
-            this.reportErrorMessage = 'Could not submit the price report. Please retry.';
+            this.reportErrorMessage = 'compare.reportError';
+            this.cdr.markForCheck();
           },
         });
     }
   }
 
   private finishReport(): void {
-    this.reportSuccessMessage = 'Report submitted to community verification.';
+    this.reportSuccessMessage = 'compare.reportSuccess';
+    this.cdr.markForCheck();
     setTimeout(() => {
       this.showReportModal = false;
       this.reportPrice = null;
       this.reportSuccessMessage = '';
+      this.cdr.markForCheck();
     }, 1000);
   }
 

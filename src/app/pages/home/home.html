@@ -2,47 +2,41 @@
   <app-sidebar></app-sidebar>
 
   <main class="main-content">
-    <!-- Barra superior de búsqueda -->
     <header class="top-search-bar">
       <div class="search-input-box">
         <mat-icon>search</mat-icon>
-        <input type="text" placeholder="Search product or store...">
+        <input type="text" [placeholder]="'common.searchPlaceholder' | translate">
       </div>
-      <button class="btn-top-alert">
+      <button class="btn-top-alert" [title]="'common.notifications' | translate">
         <mat-icon>notifications_none</mat-icon>
       </button>
     </header>
 
     <div class="content-body">
-      <!-- Encabezado de la página -->
       <div class="page-header">
-        <h1>Home</h1>
-        <p>Main dashboard</p>
+        <h1>{{ 'home.title' | translate }}</h1>
+        <p>{{ 'home.subtitle' | translate }}</p>
       </div>
 
-      <!-- Accesos Rápidos Principales -->
       <section class="quick-actions-row">
         <a routerLink="/lists" class="action-card active-card">
           <mat-icon>assignment</mat-icon>
-          <span>New List</span>
+          <span>{{ 'home.newList' | translate }}</span>
         </a>
         <a routerLink="/compare" class="action-card">
           <mat-icon>balance</mat-icon>
-          <span>Compare</span>
+          <span>{{ 'home.compare' | translate }}</span>
         </a>
         <a routerLink="/route" class="action-card">
           <mat-icon>explore</mat-icon>
-          <span>My Route</span>
+          <span>{{ 'home.myRoute' | translate }}</span>
         </a>
       </section>
 
-      <!-- Grilla de Secciones -->
       <div class="main-sections-grid">
-        <!-- Columna Izquierda: Categories y Featured Deals -->
         <div class="left-column">
-          <!-- Categories -->
           <section class="section-block">
-            <h2 class="section-title">Categories</h2>
+            <h2 class="section-title">{{ 'home.categories' | translate }}</h2>
             <div class="categories-grid">
               <div *ngFor="let cat of categories" class="category-box">
                 <div class="cat-icon-wrap">
@@ -53,11 +47,10 @@
             </div>
           </section>
 
-          <!-- Featured Deals -->
           <section class="section-block">
             <div class="section-title-row">
-              <h2 class="section-title">Featured Deals</h2>
-              <a href="javascript:void(0)" class="link-view-all">View all</a>
+              <h2 class="section-title">{{ 'home.featuredDeals' | translate }}</h2>
+              <a routerLink="/compare" class="link-view-all">{{ 'home.viewAll' | translate }}</a>
             </div>
 
             <div class="deals-grid">
@@ -78,27 +71,25 @@
             </div>
           </section>
 
-          <!-- Banner Verificación Comunitaria -->
           <a routerLink="/verification" class="community-banner-card">
             <div class="banner-left">
               <div class="shield-icon-box">
                 <mat-icon>verified_user</mat-icon>
               </div>
               <div>
-                <strong>Community-verified prices</strong>
-                <p>+12,400 reports confirmed this month</p>
+                <strong>{{ 'home.communityTitle' | translate }}</strong>
+                <p>{{ 'home.communitySubtitle' | translate }}</p>
               </div>
             </div>
             <mat-icon class="banner-arrow">arrow_forward</mat-icon>
           </a>
         </div>
 
-        <!-- Columna Derecha: Nearby Stores -->
         <div class="right-column">
           <section class="section-block">
             <div class="section-title-row">
-              <h2 class="section-title">Nearby Stores</h2>
-              <button class="btn-text-filter">Filter</button>
+              <h2 class="section-title">{{ 'home.nearbyStores' | translate }}</h2>
+              <a routerLink="/compare" class="btn-text-filter">{{ 'home.filter' | translate }}</a>
             </div>
 
             <div class="stores-stack">
@@ -124,7 +115,7 @@
                   <p class="store-address">{{ s.address }}</p>
                 </div>
 
-                <a routerLink="/route" class="btn-route-action">Ruta</a>
+                <a routerLink="/route" class="btn-route-action">{{ 'home.routeBtn' | translate }}</a>
               </div>
             </div>
           </section>

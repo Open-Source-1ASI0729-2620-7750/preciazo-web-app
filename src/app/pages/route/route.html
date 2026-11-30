@@ -2,65 +2,68 @@
   <app-sidebar></app-sidebar>
 
   <main class="main-content">
-    <!-- Barra superior de búsqueda -->
     <header class="top-search-bar">
       <div class="search-input-box">
         <mat-icon>search</mat-icon>
-        <input type="text" placeholder="Search product or store...">
+        <input type="text" [placeholder]="'common.searchPlaceholder' | translate">
       </div>
-      <button class="btn-top-alert" title="Notifications">
+      <button class="btn-top-alert" [title]="'common.notifications' | translate">
         <mat-icon>notifications_none</mat-icon>
       </button>
     </header>
 
     <div class="content-body">
-      <!-- Encabezado de la página -->
       <div class="page-header">
-        <h1>Route</h1>
-        <p>Optimal itinerary</p>
+        <h1>{{ 'route.title' | translate }}</h1>
+        <p>{{ 'route.subtitle' | translate }}</p>
       </div>
 
-      <!-- Mapa interactivo de la ruta (SVG Canvas) -->
+      <div *ngIf="errorMessage" role="alert" style="margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#fee2e2;color:#991b1b;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <span>{{ errorMessage | translate }}</span>
+        <button type="button" (click)="retryRoute()" style="padding:4px 10px;border-radius:6px;border:1px solid #991b1b;background:#fff;color:#991b1b;cursor:pointer;">
+          {{ 'common.retry' | translate }}
+        </button>
+      </div>
+
       <div class="route-map-card">
-        <!-- Badge de optimización -->
         <div class="map-top-bar">
           <span class="user-location-tag">
-            <span class="location-dot">📍</span> Your current location
+            <span class="location-dot">📍</span> {{ 'route.currentLocation' | translate }}
           </span>
-          <span class="badge-optimized">
-            <span class="green-indicator">●</span> Optimized
+          <span class="badge-optimized" *ngIf="!isLoading && routingSource">
+            <span class="green-indicator">●</span> {{ 'route.optimized' | translate }} · {{ routingSource }}
+          </span>
+          <span class="badge-optimized" *ngIf="isLoading">
+            {{ 'common.loading' | translate }}
           </span>
         </div>
 
-        <!-- Selector de Transporte -->
         <div class="transport-selector">
           <button
             class="btn-transport"
             [class.active]="transportMode === 'walk'"
             (click)="setTransportMode('walk')"
-            title="A pie">
+            title="Walk">
             🚶
           </button>
           <button
             class="btn-transport"
             [class.active]="transportMode === 'bus'"
             (click)="setTransportMode('bus')"
-            title="Transporte público">
+            title="Public transit">
             🚌
           </button>
           <button
             class="btn-transport"
             [class.active]="transportMode === 'car'"
             (click)="setTransportMode('car')"
-            title="Auto particular">
+            title="Car">
             🚗
           </button>
         </div>
 
-        <!-- Diagrama vectorial de paradas conectadas -->
         <div class="map-graphic-viewport">
           <svg class="map-svg-connections" viewBox="0 0 500 130">
-            <!-- Malla de fondo sutil -->
             <defs>
               <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
                 <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255, 255, 255, 0.04)" stroke-width="1"/>
@@ -68,23 +71,19 @@
             </defs>
             <rect width="100%" height="100%" fill="url(#grid)" />
 
-            <!-- Líneas punteadas turquesas entre nodos -->
             <line x1="120" y1="85" x2="235" y2="40" stroke="#00c49f" stroke-width="3" stroke-dasharray="6 6" />
             <line x1="265" y1="40" x2="380" y2="75" stroke="#00c49f" stroke-width="3" stroke-dasharray="6 6" />
 
-            <!-- Nodo 1: Rojo (Metro) -->
             <g class="node-marker" transform="translate(100, 85)">
               <ellipse cx="20" cy="0" rx="30" ry="10" fill="#e53e3e" />
               <text x="20" y="-14" fill="#ffffff" font-size="12" font-weight="700" text-anchor="middle">1</text>
             </g>
 
-            <!-- Nodo 2: Naranja (Tottus) -->
             <g class="node-marker" transform="translate(250, 40)">
               <ellipse cx="0" cy="0" rx="30" ry="10" fill="#f97316" />
               <text x="0" y="-14" fill="#ffffff" font-size="12" font-weight="700" text-anchor="middle">2</text>
             </g>
 
-            <!-- Nodo 3: Azul (Wong) -->
             <g class="node-marker" transform="translate(400, 75)">
               <ellipse cx="0" cy="0" rx="30" ry="10" fill="#0284c7" />
               <text x="0" y="-14" fill="#ffffff" font-size="12" font-weight="700" text-anchor="middle">3</text>
@@ -92,40 +91,45 @@
           </svg>
         </div>
 
-        <!-- Barra inferior de métricas de ruta -->
         <div class="map-stats-footer">
           <div class="map-stat-item">
             <span class="stat-icon">📍</span>
             <div class="stat-text-col">
               <strong>{{ totalDistance }}</strong>
-              <small>Total</small>
+              <small>{{ 'route.total' | translate }}</small>
             </div>
           </div>
           <div class="map-stat-item highlight-time">
             <span class="stat-icon">⏱</span>
             <div class="stat-text-col">
               <strong>{{ totalTime }}</strong>
-              <small>Eco</small>
+              <small>{{ 'route.eco' | translate }}</small>
             </div>
           </div>
           <div class="map-stat-item">
             <span class="stat-icon">💰</span>
             <div class="stat-text-col">
               <strong class="savings-amount">S/ {{ totalSavings.toFixed(2) }}</strong>
-              <small>Savings</small>
+              <small>{{ 'route.savings' | translate }}</small>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Sección de Itinerario de Paradas -->
       <div class="itinerary-header-row">
-        <h2>Itinerario de Paradas</h2>
-        <span class="stops-count-text">{{ stops.length }} paradas</span>
+        <h2>{{ 'route.itineraryTitle' | translate }}</h2>
+        <span class="stops-count-text">{{ stops.length }} {{ 'route.stopsCount' | translate }}</span>
       </div>
 
-      <div class="timeline-stops-container">
-        <!-- Punto de inicio: Tu ubicación -->
+      <div *ngIf="isLoading" style="padding:20px;text-align:center;color:#475569;font-size:14px;">
+        {{ 'route.loading' | translate }}
+      </div>
+
+      <div *ngIf="!isLoading && !errorMessage && stops.length === 0" style="padding:20px;text-align:center;color:#64748b;font-size:14px;">
+        {{ 'route.empty' | translate }}
+      </div>
+
+      <div *ngIf="!isLoading && stops.length > 0" class="timeline-stops-container">
         <div class="timeline-step origin-step">
           <div class="step-indicator">
             <div class="circle-icon origin-pin">
@@ -134,19 +138,17 @@
             <div class="vertical-connector-line"></div>
           </div>
           <div class="origin-content">
-            <strong>Tu ubicación</strong>
-            <p>Inicio del recorrido</p>
+            <strong>{{ 'route.yourLocation' | translate }}</strong>
+            <p>{{ 'route.startPoint' | translate }}</p>
           </div>
         </div>
 
-        <!-- Lista de Paradas Secuenciales -->
         <div
           *ngFor="let s of stops; let last = last"
           class="timeline-step stop-step"
           [class.is-expanded]="s.expanded"
           [class.is-closed-store]="s.isClosed">
 
-          <!-- Indicador Numérico y Línea Conectora -->
           <div class="step-indicator">
             <div class="circle-badge" [ngClass]="s.colorClass">
               {{ s.number }}
@@ -154,17 +156,16 @@
             <div *ngIf="!last" class="vertical-connector-line"></div>
           </div>
 
-          <!-- Tarjeta de Parada -->
           <div class="stop-card" (click)="toggleStop(s)">
             <div class="stop-card-main-header">
               <div class="store-headline">
                 <div class="name-status-line">
                   <h3 class="store-title">{{ s.name }}</h3>
-                  <span *ngIf="s.isClosed" class="badge-closed">Cerrado</span>
+                  <span *ngIf="s.isClosed" class="badge-closed">{{ 'route.closed' | translate }}</span>
                 </div>
                 <p class="store-address-line">{{ s.address }} · {{ s.distance }}</p>
-                <span class="items-to-buy">{{ s.itemsCount }} ítems a comprar</span>
-                <span class="savings-pill">Ahorro neto: S/ {{ s.savings.toFixed(2) }}</span>
+                <span class="items-to-buy">{{ s.itemsCount }} {{ 'route.itemsToBuy' | translate }}</span>
+                <span class="savings-pill">{{ 'route.netSavings' | translate }}: S/ {{ s.savings.toFixed(2) }}</span>
               </div>
 
               <div class="stop-time-tag">
@@ -173,10 +174,9 @@
               </div>
             </div>
 
-            <!-- Contenido desplegado (RUTA-SELECCIONADA) -->
             <div *ngIf="s.expanded" class="stop-card-expanded-drawer">
               <div class="store-items-drawer">
-                <span class="drawer-label">Productos en esta tienda:</span>
+                <span class="drawer-label">{{ 'route.productsAtStore' | translate }}</span>
                 <div class="items-chips-wrap">
                   <span *ngFor="let prod of s.products" class="prod-chip">
                     {{ prod }}
@@ -189,13 +189,13 @@
                   type="button"
                   class="btn-skip-stop"
                   (click)="skipStop(s.id, $event)">
-                  Omitir parada
+                  {{ 'route.skipStop' | translate }}
                 </button>
                 <button
                   type="button"
                   class="btn-confirm-stop"
                   (click)="confirmStop(s, $event)">
-                  {{ s.confirmed ? '✓ Parada lista' : 'Confirmar parada' }}
+                  {{ (s.confirmed ? 'route.stopConfirmed' : 'route.confirmStop') | translate }}
                 </button>
               </div>
             </div>

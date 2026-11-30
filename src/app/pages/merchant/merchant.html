@@ -137,7 +137,7 @@
               <span class="kpi-tag vt-tag">VT</span>
               <span class="kpi-trend trend-up">+18%</span>
             </div>
-            <strong class="kpi-value">1,284</strong>
+            <strong class="kpi-value">{{ (analytics?.estimatedMonthlyVisits ?? 1284) | number }}</strong>
             <span class="kpi-name">Visitas a Tienda</span>
           </div>
 
@@ -146,26 +146,26 @@
               <span class="kpi-tag vp-tag">VP</span>
               <span class="kpi-trend trend-up">+12%</span>
             </div>
-            <strong class="kpi-value">4,730</strong>
-            <span class="kpi-name">Vistas de Productos</span>
+            <strong class="kpi-value">{{ (analytics?.totalPromotionConsults ?? 4730) | number }}</strong>
+            <span class="kpi-name">Consultas de Promociones</span>
           </div>
 
           <div class="kpi-card">
             <div class="kpi-top">
               <span class="kpi-tag cp-tag">CP</span>
-              <span class="kpi-trend trend-up">+7%</span>
+              <span class="kpi-trend trend-up">{{ analytics ? analytics.activePromotions + ' activas' : '+7%' }}</span>
             </div>
-            <strong class="kpi-value">892</strong>
-            <span class="kpi-name">Comparaciones de Precio</span>
+            <strong class="kpi-value">{{ (analytics?.availableItems ?? inventory.length) | number }}</strong>
+            <span class="kpi-name">Productos Disponibles</span>
           </div>
 
           <div class="kpi-card">
             <div class="kpi-top">
               <span class="kpi-tag vl-tag">VL</span>
-              <span class="kpi-trend trend-down">-5%</span>
+              <span class="kpi-trend trend-down">{{ analytics ? analytics.pendingCommunityVerifications + ' pend.' : '-5%' }}</span>
             </div>
-            <strong class="kpi-value">23</strong>
-            <span class="kpi-name">Ventas Perdidas</span>
+            <strong class="kpi-value">{{ (analytics?.outOfStockItems ?? 0) | number }}</strong>
+            <span class="kpi-name">Agotados</span>
           </div>
         </div>
 

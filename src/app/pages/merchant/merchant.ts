@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -38,6 +38,7 @@ export class Merchant implements OnInit {
   private readonly api = inject(PreciazoApiService);
   private readonly iamStore = inject(IamStore);
   private readonly router = inject(Router);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   activeTab: 'metrics' | 'inventory' | 'promotions' | 'data' = 'metrics';
   analytics: MerchantAnalyticsDto | null = null;
@@ -84,6 +85,7 @@ export class Merchant implements OnInit {
           scheduleSat: s.scheduleSat,
           scheduleSun: s.scheduleSun,
         };
+        this.cdr.markForCheck();
         this.loadStoreResources();
       },
       error: (err: unknown) => {
@@ -97,6 +99,7 @@ export class Merchant implements OnInit {
         } else {
           this.errorMessage = 'Could not load merchant store data from the server. Please retry.';
         }
+        this.cdr.markForCheck();
       },
     });
   }
@@ -115,9 +118,11 @@ export class Merchant implements OnInit {
         if (!this.newPromoProduct && this.inventory.length > 0) {
           this.newPromoProduct = this.inventory[0].name;
         }
+        this.cdr.markForCheck();
       },
       error: () => {
         this.errorMessage = 'Could not load merchant inventory. Please retry.';
+        this.cdr.markForCheck();
       },
     });
 
@@ -132,14 +137,19 @@ export class Merchant implements OnInit {
           expiredText: p.status === 'ACTIVE' ? 'Activa' : 'Expirada',
           consultsText: `${p.consultsCount} consultas`,
         }));
+        this.cdr.markForCheck();
       },
       error: () => {
         this.errorMessage = 'Could not load merchant promotions. Please retry.';
+        this.cdr.markForCheck();
       },
     });
 
     this.api.getMerchantAnalytics().subscribe({
-      next: (a) => (this.analytics = a),
+      next: (a) => {
+        this.analytics = a;
+        this.cdr.markForCheck();
+      },
       error: () => {},
     });
   }
@@ -160,9 +170,11 @@ export class Merchant implements OnInit {
         item.price = updated.price;
         item.unitText = updated.unitText;
         this.statusMessage = 'Inventory item updated.';
+        this.cdr.markForCheck();
       },
       error: () => {
         this.errorMessage = 'Could not update inventory item on the server. Please retry.';
+        this.cdr.markForCheck();
       },
     });
   }
@@ -183,10 +195,12 @@ export class Merchant implements OnInit {
           scheduleSun: saved.scheduleSun,
         };
         this.statusMessage = 'Store profile saved.';
+        this.cdr.markForCheck();
         this.loadStoreResources();
       },
       error: () => {
         this.errorMessage = 'Could not save store profile. Verify all fields and retry.';
+        this.cdr.markForCheck();
       },
     });
   }
@@ -220,9 +234,11 @@ export class Merchant implements OnInit {
           this.newPromoPrice = null;
           this.showNewPromoModal = false;
           this.statusMessage = 'Promotion published.';
+          this.cdr.markForCheck();
         },
         error: () => {
           this.errorMessage = 'Could not publish promotion on the server. Please retry.';
+          this.cdr.markForCheck();
         },
       });
   }
@@ -234,9 +250,11 @@ export class Merchant implements OnInit {
       next: () => {
         this.promotions = this.promotions.filter((p) => p.id !== id);
         this.statusMessage = 'Promotion removed.';
+        this.cdr.markForCheck();
       },
       error: () => {
         this.errorMessage = 'Could not delete promotion on the server. Please retry.';
+        this.cdr.markForCheck();
       },
     });
   }

@@ -1,8 +1,8 @@
 import { Component, OnInit, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
+import { TranslatePipe } from '@ngx-translate/core';
 import { SidebarComponent } from '../../../../shared/presentation/components/sidebar/sidebar';
 import { ShoppingStore } from '../../../application/shopping.store';
 import { AddShoppingListItemCommand } from '../../../domain/model/add-shopping-list-item.command';
@@ -25,7 +25,7 @@ export interface SavedListItem {
 @Component({
   selector: 'app-lists',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, MatIconModule, SidebarComponent],
+  imports: [CommonModule, FormsModule, MatIconModule, TranslatePipe, SidebarComponent],
   templateUrl: './lists.html',
   styleUrl: './lists.css',
 })
@@ -58,6 +58,11 @@ export class Lists implements OnInit {
   readonly savedLists = computed<SavedListItem[]>(() =>
     this.store.lists().map((list) => ({ id: list.id, name: list.name, tag: list.status })),
   );
+
+  readonly activeListName = computed<string>(() => {
+    const active = this.store.lists().find((l) => l.id === this.store.activeListId());
+    return active?.name ?? 'Canasta Quincenal';
+  });
 
   ngOnInit(): void {
     this.store.loadLists();

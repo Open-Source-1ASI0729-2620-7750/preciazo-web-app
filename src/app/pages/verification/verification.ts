@@ -1,7 +1,7 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
+import { TranslatePipe } from '@ngx-translate/core';
 import { SidebarComponent } from '../../shared/presentation/components/sidebar/sidebar';
 import { PreciazoApiService } from '../../core/preciazo-api.service';
 
@@ -19,46 +19,16 @@ export interface VerificationCardItem {
 @Component({
   selector: 'app-verification',
   standalone: true,
-  imports: [CommonModule, RouterLink, MatIconModule, SidebarComponent],
+  imports: [CommonModule, MatIconModule, TranslatePipe, SidebarComponent],
   templateUrl: './verification.html',
   styleUrl: './verification.css',
 })
 export class Verification implements OnInit {
   private readonly api = inject(PreciazoApiService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
-  reports: VerificationCardItem[] = [
-    {
-      id: 1,
-      store: 'Metro Miraflores',
-      timeAgo: 'Hace 15 min',
-      productName: 'Aceite Vegetal 1L',
-      publishedPrice: 8.9,
-      reportedPrice: 8.5,
-      confirmedByText: '8 personas ya lo confirmaron',
-      status: 'pending',
-    },
-    {
-      id: 2,
-      store: 'Tottus San Borja',
-      timeAgo: 'Hace 42 min',
-      productName: 'Arroz Extra 2kg',
-      publishedPrice: 8.2,
-      reportedPrice: 7.6,
-      confirmedByText: '5 personas ya lo confirmaron',
-      status: 'pending',
-    },
-    {
-      id: 3,
-      store: 'Wong Surco',
-      timeAgo: 'Hace 1 h',
-      productName: 'Leche Evaporada x3',
-      publishedPrice: 10.8,
-      reportedPrice: 10.5,
-      confirmedByText: '3 personas ya lo confirmaron',
-      status: 'pending',
-    },
-  ];
-
+  isLoading = true;
+  reports: VerificationCardItem[] = [];
   errorMessage = '';
 
   ngOnInit(): void {
@@ -66,9 +36,11 @@ export class Verification implements OnInit {
   }
 
   loadReports(): void {
+    this.isLoading = true;
     this.errorMessage = '';
     this.api.getVerifications().subscribe({
       next: (list) => {
+        this.isLoading = false;
         this.reports = (list ?? []).map((r) => ({
           id: r.id,
           store: r.storeName,
@@ -79,9 +51,13 @@ export class Verification implements OnInit {
           confirmedByText: `${r.confirmationsCount} confirmations`,
           status: r.status.toLowerCase() as 'pending' | 'confirmed' | 'rejected',
         }));
+        this.cdr.markForCheck();
       },
       error: () => {
-        this.errorMessage = 'Could not load price verifications from the server. Please retry.';
+        this.isLoading = false;
+        this.reports = [];
+        this.errorMessage = 'verification.loadError';
+        this.cdr.markForCheck();
       },
     });
   }
@@ -96,9 +72,11 @@ export class Verification implements OnInit {
       next: (updated) => {
         report.status = updated.status.toLowerCase() as 'pending' | 'confirmed' | 'rejected';
         report.confirmedByText = `${updated.confirmationsCount} confirmations`;
+        this.cdr.markForCheck();
       },
       error: () => {
-        this.errorMessage = 'Could not confirm the price report. Please retry.';
+        this.errorMessage = 'verification.confirmError';
+        this.cdr.markForCheck();
       },
     });
   }
@@ -108,9 +86,11 @@ export class Verification implements OnInit {
     this.api.rejectVerification(report.id).subscribe({
       next: (updated) => {
         report.status = updated.status.toLowerCase() as 'pending' | 'confirmed' | 'rejected';
+        this.cdr.markForCheck();
       },
       error: () => {
-        this.errorMessage = 'Could not reject the price report. Please retry.';
+        this.errorMessage = 'verification.rejectError';
+        this.cdr.markForCheck();
       },
     });
   }

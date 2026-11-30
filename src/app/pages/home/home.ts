@@ -1,19 +1,21 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
+import { TranslatePipe } from '@ngx-translate/core';
 import { SidebarComponent } from '../../shared/presentation/components/sidebar/sidebar';
 import { PreciazoApiService } from '../../core/preciazo-api.service';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterLink, MatIconModule, SidebarComponent],
+  imports: [CommonModule, RouterLink, MatIconModule, TranslatePipe, SidebarComponent],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class Home implements OnInit {
   private readonly api = inject(PreciazoApiService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   categories = [
     { name: 'Canasta', icon: 'shopping_cart' },
@@ -116,6 +118,7 @@ export class Home implements OnInit {
           discount: d.discountBadge,
           image: this.dealImages[idx % this.dealImages.length],
         }));
+        this.cdr.markForCheck();
       },
       error: () => {},
     });
@@ -134,6 +137,7 @@ export class Home implements OnInit {
           open: s.open,
           isLocal: s.localStore,
         }));
+        this.cdr.markForCheck();
       },
       error: () => {},
     });

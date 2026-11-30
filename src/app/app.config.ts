@@ -20,7 +20,7 @@ export const appConfig: ApplicationConfig = {
     provideTranslateService({
       loader: provideTranslateHttpLoader({
         prefix: './i18n/',
-        suffix: '.json',
+        suffix: '.json?v=3',
         useHttpBackend: true,
       }),
       fallbackLang: 'en',

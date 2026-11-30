@@ -2,51 +2,59 @@
   <app-sidebar></app-sidebar>
 
   <main class="main-content">
-    <!-- Barra superior de búsqueda -->
     <header class="top-search-bar">
       <div class="search-input-box">
         <mat-icon>search</mat-icon>
-        <input type="text" placeholder="Search product or store...">
+        <input type="text" [placeholder]="'common.searchPlaceholder' | translate">
       </div>
       <div class="header-actions">
-        <!-- Botón para descargar resumen PDF -->
-        <button class="btn-pdf-export" (click)="downloadPDFSummary()" title="Descargar Resumen en PDF">
+        <button class="btn-pdf-export" (click)="downloadPDFSummary()" [title]="'compare.exportPdf' | translate">
           <mat-icon>picture_as_pdf</mat-icon>
-          <span>Export PDF</span>
+          <span>{{ 'compare.exportPdf' | translate }}</span>
         </button>
-        <button class="btn-top-alert" title="Notifications">
+        <button class="btn-top-alert" [title]="'common.notifications' | translate">
           <mat-icon>notifications_none</mat-icon>
         </button>
       </div>
     </header>
 
     <div class="content-body" id="printable-area">
-      <!-- Encabezado de la página -->
       <div class="page-header">
-        <h1>Compare Prices</h1>
-        <p>Multi-store prices</p>
+        <h1>{{ 'compare.title' | translate }}</h1>
+        <p>{{ 'compare.subtitle' | translate }}</p>
       </div>
 
-      <!-- Barra de título de Comparativa con botón Filtros -->
-      <div class="comparative-header-bar">
-        <div class="comp-title-info">
-          <h2>Basket Comparison</h2>
-          <span>Lista: Biweekly Basket · 7 ítems</span>
-        </div>
-        <button class="btn-toggle-filters" [class.active-btn]="showFilters" (click)="toggleFilters()">
-          <mat-icon>tune</mat-icon>
-          <span>Filters</span>
+      <div *ngIf="comparisonError" role="alert" style="margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#fee2e2;color:#991b1b;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <span>{{ comparisonError | translate }}</span>
+        <button type="button" (click)="loadComparison()" style="padding:4px 10px;border-radius:6px;border:1px solid #991b1b;background:#fff;color:#991b1b;cursor:pointer;">
+          {{ 'common.retry' | translate }}
         </button>
       </div>
 
-      <!-- Panel Desplegable de Filtros (COMPRAS-FILTROS) -->
+      <div class="comparative-header-bar">
+        <div class="comp-title-info">
+          <h2>{{ 'compare.basketComparison' | translate }}</h2>
+          <span>
+            {{ 'compare.listLabel' | translate }}: {{ activeListName || 'Canasta Quincenal' }} · {{ comparisonData.length }} {{ 'compare.itemsLabel' | translate }}
+          </span>
+        </div>
+        <button class="btn-toggle-filters" [class.active-btn]="showFilters" (click)="toggleFilters()">
+          <mat-icon>tune</mat-icon>
+          <span>{{ 'compare.filters' | translate }}</span>
+        </button>
+      </div>
+
+      <div *ngIf="usingCatalogFallback && !isLoading && !comparisonError" style="margin-bottom:12px;padding:8px 12px;border-radius:8px;background:#eff6ff;color:#1e40af;font-size:13px;">
+        {{ 'compare.catalogFallbackNote' | translate }}
+      </div>
+
       <div *ngIf="showFilters" class="filters-panel-card">
         <div class="filter-row-item">
-          <span class="filter-label">Radio máximo: {{ maxRadius }} km</span>
+          <span class="filter-label">{{ 'compare.maxRadius' | translate }}: {{ maxRadius }} km</span>
         </div>
 
         <div class="filter-row-item">
-          <span class="filter-label">Included stores</span>
+          <span class="filter-label">{{ 'compare.includedStores' | translate }}</span>
           <div class="stores-chip-group">
             <button
               *ngFor="let s of stores"
@@ -59,7 +67,7 @@
         </div>
 
         <div class="filter-row-item toggle-row">
-          <span class="filter-label">Unit price</span>
+          <span class="filter-label">{{ 'compare.unitPrice' | translate }}</span>
           <label class="switch-ui">
             <input type="checkbox" [(ngModel)]="showUnitPrice">
             <span class="slider-round"></span>
@@ -67,125 +75,101 @@
         </div>
       </div>
 
-      <!-- Tarjetas Superiores de Tiendas Resumen -->
-      <div class="store-summary-grid">
-        <div
-          *ngFor="let s of storeSummaries"
-          class="summary-card"
-          [class.card-best]="s.isBest">
+      <div *ngIf="isLoading" style="padding:20px;text-align:center;color:#475569;font-size:14px;">
+        {{ 'compare.loading' | translate }}
+      </div>
 
-          <div class="summary-top-line">
-            <span class="store-distance">{{ s.rank }}</span>
-            <span *ngIf="s.isBest" class="badge-mejor">BEST</span>
-          </div>
-
-          <strong class="summary-store-name">{{ s.name }}</strong>
-          <span class="summary-total-price">S/ {{ s.total.toFixed(2) }}</span>
-          <span class="summary-avail-text">{{ s.available }}</span>
+      <ng-container *ngIf="!isLoading && !comparisonError">
+        <div *ngIf="storeSummaries.length === 0" style="padding:20px;text-align:center;color:#64748b;font-size:14px;">
+          {{ 'compare.empty' | translate }}
         </div>
-      </div>
 
-      <!-- Tabla Comparativa -->
-      <div class="comparison-table-wrapper">
-        <table class="comparison-table">
-          <thead>
-          <tr>
-            <th class="th-product">PRODUCT</th>
-            <th class="th-store">Metro</th>
-            <th class="th-store">Tottus</th>
-            <th class="th-store">Wong</th>
-          </tr>
-          </thead>
-          <tbody>
-          <tr *ngFor="let row of comparisonData">
-            <!-- Nombre y Unidad -->
-            <td class="td-product">
-              <span class="prod-title">{{ row.name }}</span>
-              <span class="prod-unit">{{ row.unit }}</span>
-            </td>
+        <div *ngIf="storeSummaries.length > 0" class="store-summary-grid">
+          <div
+            *ngFor="let s of storeSummaries"
+            class="summary-card"
+            [class.card-best]="s.isBest">
 
-            <!-- Metro -->
-            <td class="td-store">
-              <div class="price-cell">
-                  <span class="price-val" [class.highlight-best]="row.metro.isBest">
-                    <span *ngIf="row.metro.isBest">★ </span>S/ {{ row.metro.price.toFixed(2) }}
-                  </span>
-                <span class="unit-val">{{ row.metro.unitPrice }}</span>
-                <span class="status-pill-small" [ngClass]="'status-' + row.metro.status.toLowerCase().replace(' ', '-')">
-                    • {{ row.metro.status }}
-                  </span>
-              </div>
-            </td>
+            <div class="summary-top-line">
+              <span class="store-distance">{{ s.rank }}</span>
+              <span *ngIf="s.isBest" class="badge-mejor">{{ 'compare.best' | translate }}</span>
+            </div>
 
-            <!-- Tottus -->
-            <td class="td-store">
-              <div class="price-cell">
-                  <span class="price-val" [class.highlight-best]="row.tottus.isBest">
-                    <span *ngIf="row.tottus.isBest">★ </span>S/ {{ row.tottus.price.toFixed(2) }}
-                  </span>
-                <span class="unit-val">{{ row.tottus.unitPrice }}</span>
-                <span class="status-pill-small" [ngClass]="'status-' + row.tottus.status.toLowerCase().replace(' ', '-')">
-                    • {{ row.tottus.status }}
-                  </span>
-              </div>
-            </td>
+            <strong class="summary-store-name">{{ s.name }}</strong>
+            <span class="summary-total-price">S/ {{ s.total.toFixed(2) }}</span>
+            <span class="summary-avail-text">
+              {{ s.availableItems }}/{{ s.totalItems }} {{ 'compare.availShort' | translate }}
+              <ng-container *ngIf="s.isPartial"> · {{ 'common.partialTotal' | translate }}</ng-container>
+            </span>
+          </div>
+        </div>
 
-            <!-- Wong -->
-            <td class="td-store">
-              <div class="price-cell">
-                  <span *ngIf="row.wong.status !== 'Agotado'" class="price-val" [class.highlight-best]="row.wong.isBest">
-                    <span *ngIf="row.wong.isBest">★ </span>S/ {{ row.wong.price.toFixed(2) }}
-                  </span>
-                <span *ngIf="row.wong.status === 'Agotado'" class="price-val text-muted">—</span>
-                <span class="unit-val">{{ row.wong.unitPrice }}</span>
-                <span class="status-pill-small" [ngClass]="'status-' + row.wong.status.toLowerCase().replace(' ', '-')">
-                    • {{ row.wong.status }}
-                  </span>
-              </div>
-            </td>
-          </tr>
-          </tbody>
-          <!-- Fila de Totales -->
-          <tfoot>
-          <tr class="total-row">
-            <td class="td-product total-label">TOTAL</td>
-            <td class="td-store">
-              <span class="total-amount highlight-best">S/ 47.80</span>
-              <span class="total-status status-disponible">• Disponible</span>
-            </td>
-            <td class="td-store">
-              <span class="total-amount">S/ 51.20</span>
-              <span class="total-status status-disponible">• Disponible</span>
-            </td>
-            <td class="td-store">
-              <span class="total-amount">S/ 54.90</span>
-              <span class="total-status status-stock-bajo">• Stock Bajo</span>
-            </td>
-          </tr>
-          </tfoot>
-        </table>
-      </div>
+        <div *ngIf="comparisonData.length > 0 && storeSummaries.length > 0" class="comparison-table-wrapper">
+          <table class="comparison-table">
+            <thead>
+            <tr>
+              <th class="th-product">{{ 'compare.productCol' | translate }}</th>
+              <th *ngFor="let s of storeSummaries" class="th-store">{{ s.name }}</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let row of comparisonData">
+              <td class="td-product">
+                <span class="prod-title">
+                  {{ row.name }}<span *ngIf="row.quantity > 1"> (x{{ row.quantity }})</span>
+                </span>
+                <span class="prod-unit">{{ row.unit }}</span>
+              </td>
 
-      <!-- Botón Inferior: Reportar precio diferente (COMPRAS-REPORTE) -->
-      <div class="bottom-report-row">
-        <button class="btn-report-shelf" (click)="openReportModal()">
-          Reportar precio diferente en góndola
-        </button>
-      </div>
+              <td *ngFor="let s of storeSummaries" class="td-store">
+                <ng-container *ngIf="row.offersByStore[s.name] as cell">
+                  <div class="price-cell">
+                    <span *ngIf="!cell.isUnavailable" class="price-val" [class.highlight-best]="cell.isBest">
+                      <span *ngIf="cell.isBest">★ </span>S/ {{ cell.lineTotal.toFixed(2) }}
+                    </span>
+                    <span *ngIf="cell.isUnavailable" class="price-val text-muted">—</span>
+                    <span *ngIf="showUnitPrice || row.quantity > 1" class="unit-val">{{ cell.unitPrice }}</span>
+                    <span class="status-pill-small" [ngClass]="cell.statusClass">
+                      • {{ ('common.' + cell.statusKey) | translate }}
+                    </span>
+                  </div>
+                </ng-container>
+              </td>
+            </tr>
+            </tbody>
+            <tfoot>
+            <tr class="total-row">
+              <td class="td-product total-label">{{ 'compare.total' | translate }}</td>
+              <td *ngFor="let s of storeSummaries" class="td-store">
+                <span class="total-amount" [class.highlight-best]="s.isBest">S/ {{ s.total.toFixed(2) }}</span>
+                <span class="total-status" [ngClass]="s.isPartial ? 'status-stock-bajo' : 'status-disponible'">
+                  • {{ (s.isPartial ? 'common.partialTotal' : 'common.completeTotal') | translate }} ({{ s.availableItems }}/{{ s.totalItems }})
+                </span>
+              </td>
+            </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="bottom-report-row">
+          <button class="btn-report-shelf" (click)="openReportModal()">
+            {{ 'compare.reportShelfPrice' | translate }}
+          </button>
+        </div>
+      </ng-container>
     </div>
   </main>
 
-  <!-- ================= MODAL DE REPORTE (COMPRAS-REPORTE) ================= -->
   <div *ngIf="showReportModal" class="modal-backdrop">
     <div class="modal-card">
       <button class="btn-modal-close" (click)="closeReportModal()">×</button>
 
-      <span class="modal-sub-label">VERIFICACIÓN COMUNITARIA</span>
-      <h3 class="modal-title">Reportar precio observado</h3>
+      <span class="modal-sub-label">{{ 'compare.modalEyebrow' | translate }}</span>
+      <h3 class="modal-title">{{ 'compare.modalTitle' | translate }}</h3>
 
       <div class="modal-body-fields">
         <div class="field-item">
-          <label>Tienda</label>
+          <label>{{ 'compare.storeLabel' | translate }}</label>
           <div class="select-container">
             <select [(ngModel)]="reportStore">
               <option value="Metro">Metro</option>
@@ -198,7 +182,7 @@
         </div>
 
         <div class="field-item">
-          <label>Producto seleccionado</label>
+          <label>{{ 'compare.selectedProductLabel' | translate }}</label>
           <div class="select-container">
             <select [(ngModel)]="reportProduct">
               <option *ngFor="let r of comparisonData" [value]="r.name">{{ r.name }}</option>
@@ -207,22 +191,25 @@
         </div>
 
         <div class="field-item">
-          <label>Precio observado</label>
+          <label>{{ 'compare.observedPriceLabel' | translate }}</label>
           <div class="price-input-container">
             <span class="currency-tag">S/</span>
             <input type="number" [(ngModel)]="reportPrice" placeholder="0.00" step="0.10" min="0">
           </div>
-          <span class="helper-text">Ingresa el precio exacto que figura en la góndola.</span>
+          <span class="helper-text">{{ 'compare.priceHelper' | translate }}</span>
         </div>
 
+        <div *ngIf="reportErrorMessage" role="alert" style="padding:8px 12px;border-radius:8px;background:#fee2e2;color:#991b1b;font-size:13px;">
+          {{ reportErrorMessage | translate }}
+        </div>
         <div *ngIf="reportSuccessMessage" class="success-alert">
-          {{ reportSuccessMessage }}
+          {{ reportSuccessMessage | translate }}
         </div>
       </div>
 
       <div class="modal-actions-row">
-        <button class="btn-modal-cancel" (click)="closeReportModal()">Cancelar</button>
-        <button class="btn-modal-send" (click)="submitReport()">Enviar reporte</button>
+        <button class="btn-modal-cancel" (click)="closeReportModal()">{{ 'common.cancel' | translate }}</button>
+        <button class="btn-modal-send" (click)="submitReport()">{{ 'compare.sendReport' | translate }}</button>
       </div>
     </div>
   </div>

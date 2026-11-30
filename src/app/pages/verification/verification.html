@@ -2,111 +2,111 @@
   <app-sidebar></app-sidebar>
 
   <main class="main-content">
-    <!-- Barra superior de búsqueda -->
     <header class="top-search-bar">
       <div class="search-input-box">
         <mat-icon>search</mat-icon>
-        <input type="text" placeholder="Search product or store...">
+        <input type="text" [placeholder]="'common.searchPlaceholder' | translate">
       </div>
-      <button class="btn-top-alert" title="Notifications">
+      <button class="btn-top-alert" [title]="'common.notifications' | translate">
         <mat-icon>notifications_none</mat-icon>
       </button>
     </header>
 
     <div class="content-body">
-      <!-- Encabezado de la página -->
       <div class="page-header">
-        <h1>Community Verification</h1>
-        <p>Validate reported prices</p>
+        <h1>{{ 'verification.title' | translate }}</h1>
+        <p>{{ 'verification.subtitle' | translate }}</p>
       </div>
 
-      <!-- Banner Superior Principal de Impacto -->
+      <div *ngIf="errorMessage" role="alert" style="margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#fee2e2;color:#991b1b;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <span>{{ errorMessage | translate }}</span>
+        <button type="button" (click)="loadReports()" style="padding:4px 10px;border-radius:6px;border:1px solid #991b1b;background:#fff;color:#991b1b;cursor:pointer;">
+          {{ 'common.retry' | translate }}
+        </button>
+      </div>
+
       <div class="impact-hero-banner">
         <div class="hero-left-content">
-          <span class="eyebrow-badge">COLLECTIVE TRUST</span>
-          <h2 class="hero-heading">Verify a price. Help thousands.</h2>
-          <p class="hero-subtext">
-            Confirm shelf reports near you and keep Preciazo data accurate.
-          </p>
+          <span class="eyebrow-badge">{{ 'verification.eyebrow' | translate }}</span>
+          <h2 class="hero-heading">{{ 'verification.heroHeading' | translate }}</h2>
+          <p class="hero-subtext">{{ 'verification.heroSubtext' | translate }}</p>
         </div>
 
         <div class="hero-right-badge">
           <div class="accuracy-box">
             <span class="accuracy-percent">94%</span>
-            <span class="accuracy-label">community accuracy</span>
+            <span class="accuracy-label">{{ 'verification.accuracyLabel' | translate }}</span>
           </div>
         </div>
       </div>
 
-      <!-- Metrics de Desempeño en 3 Columnas -->
       <div class="stats-counter-grid">
         <div class="stat-counter-card">
           <strong class="stat-big-val">12,408</strong>
-          <span class="stat-sub-label">reports this month</span>
+          <span class="stat-sub-label">{{ 'verification.reportsMonth' | translate }}</span>
         </div>
 
         <div class="stat-counter-card">
           <strong class="stat-big-val">2,184</strong>
-          <span class="stat-sub-label">people verifying</span>
+          <span class="stat-sub-label">{{ 'verification.peopleVerifying' | translate }}</span>
         </div>
 
         <div class="stat-counter-card">
           <strong class="stat-big-val">6 min</strong>
-          <span class="stat-sub-label">validation time</span>
+          <span class="stat-sub-label">{{ 'verification.validationTime' | translate }}</span>
         </div>
       </div>
 
-      <!-- Cabecera de la Sección de Reportes -->
       <div class="section-lead-row">
         <div class="section-lead-text">
-          <span class="zone-label">CERCA DE MIRAFLORES</span>
-          <h3 class="section-h3">Reports to verify</h3>
+          <span class="zone-label">{{ 'verification.zoneLabel' | translate }}</span>
+          <h3 class="section-h3">{{ 'verification.reportsToVerify' | translate }}</h3>
         </div>
-        <span class="pending-pill-badge">{{ pendingCount }} pending</span>
+        <span class="pending-pill-badge">{{ pendingCount }} {{ 'verification.pending' | translate }}</span>
       </div>
 
-      <!-- Grilla de Tarjetas de Reportes -->
-      <div class="reports-cards-grid">
+      <div *ngIf="isLoading" style="padding:20px;text-align:center;color:#475569;font-size:14px;">
+        {{ 'verification.loading' | translate }}
+      </div>
+
+      <div *ngIf="!isLoading && !errorMessage && reports.length === 0" style="padding:20px;text-align:center;color:#64748b;font-size:14px;">
+        {{ 'verification.empty' | translate }}
+      </div>
+
+      <div *ngIf="!isLoading && reports.length > 0" class="reports-cards-grid">
         <div *ngFor="let r of reports" class="report-card">
-          <!-- Top info de la tienda -->
           <div class="report-card-top">
             <span class="store-tag-name">{{ r.store }}</span>
             <span class="time-ago-tag">{{ r.timeAgo }}</span>
           </div>
 
-          <!-- Nombre del producto -->
           <strong class="report-product-name">{{ r.productName }}</strong>
 
-          <!-- Comparativa de Precio Publicado vs Reportado -->
           <div class="price-comparison-box">
             <div class="price-col">
-              <span class="price-col-label">Published price</span>
+              <span class="price-col-label">{{ 'verification.publishedPrice' | translate }}</span>
               <span class="price-col-value">S/ {{ r.publishedPrice.toFixed(2) }}</span>
             </div>
 
             <div class="price-col">
-              <span class="price-col-label">Reported price</span>
+              <span class="price-col-label">{{ 'verification.reportedPrice' | translate }}</span>
               <span class="price-col-value reported-val">S/ {{ r.reportedPrice.toFixed(2) }}</span>
             </div>
           </div>
 
-          <!-- ESTADO 1: PENDIENTE (Botones Does not match / Confirm price) -->
           <div *ngIf="r.status === 'pending'" class="card-actions-row">
-            <button class="btn-vote-reject" (click)="rejectReport(r)">Does not match</button>
-            <button class="btn-vote-confirm" (click)="confirmReport(r)">Confirm price</button>
+            <button class="btn-vote-reject" (click)="rejectReport(r)">{{ 'verification.doesNotMatch' | translate }}</button>
+            <button class="btn-vote-confirm" (click)="confirmReport(r)">{{ 'verification.confirmPrice' | translate }}</button>
           </div>
 
-          <!-- ESTADO 2: CONFIRMADO (VERIFICACION-CONFIRMADO) -->
           <div *ngIf="r.status === 'confirmed'" class="feedback-banner banner-confirmed">
-            <span>Report confirmed. Thank you for contributing.</span>
+            <span>{{ 'verification.confirmedBanner' | translate }}</span>
           </div>
 
-          <!-- ESTADO 3: ENVIADO A REVISIÓN (VERIFICACION-DENEGADO) -->
           <div *ngIf="r.status === 'rejected'" class="feedback-banner banner-rejected">
-            <span>Report sent for review.</span>
+            <span>{{ 'verification.rejectedBanner' | translate }}</span>
           </div>
 
-          <!-- Pie de validación social -->
           <span class="social-proof-footer">{{ r.confirmedByText }}</span>
         </div>
       </div>

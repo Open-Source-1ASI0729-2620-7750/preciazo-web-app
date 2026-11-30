@@ -2,42 +2,38 @@
   <app-sidebar></app-sidebar>
 
   <main class="main-content">
-    <!-- Barra superior de búsqueda -->
     <header class="top-search-bar">
       <div class="search-input-box">
         <mat-icon>search</mat-icon>
-        <input type="text" placeholder="Search product or store...">
+        <input type="text" [placeholder]="'common.searchPlaceholder' | translate">
       </div>
-      <button class="btn-top-alert" title="Notifications">
+      <button class="btn-top-alert" [title]="'common.notifications' | translate">
         <mat-icon>notifications_none</mat-icon>
       </button>
     </header>
 
     <div class="content-body">
-      <!-- Encabezado de la página -->
       <div class="page-header">
-        <h1>My Lists</h1>
-        <p>Baskets and budget</p>
+        <h1>{{ 'lists.title' | translate }}</h1>
+        <p>{{ 'lists.subtitle' | translate }}</p>
       </div>
 
-      <!-- Pestañas: Lista Activa / Guardadas -->
       <div class="tabs-nav">
         <button class="tab-btn" [class.active]="activeTab === 'activa'" (click)="activeTab = 'activa'">
-          Lista Activa
+          {{ 'lists.activeTab' | translate }}
         </button>
         <button class="tab-btn" [class.active]="activeTab === 'guardadas'" (click)="activeTab = 'guardadas'">
-          Guardadas
+          {{ 'lists.savedTab' | translate }}
         </button>
       </div>
 
-      <!-- ================= PESTAÑA: LISTA ACTIVA ================= -->
       <section *ngIf="activeTab === 'activa'" class="tab-content">
         <p *ngIf="store.error()" role="alert" style="color:#dc2626;font-size:13px;margin:0 0 12px;">{{ store.error() }}</p>
-        <!-- Título de Canasta y botón Ir de Compras / Modo Compra -->
+
         <div class="list-title-bar">
           <div class="title-details">
-            <h2>Biweekly Basket</h2>
-            <span>{{ products().length }} productos</span>
+            <h2>{{ activeListName() }}</h2>
+            <span>{{ products().length }} {{ 'lists.productsCount' | translate }}</span>
           </div>
 
           <button
@@ -46,20 +42,18 @@
             (click)="toggleShoppingMode()">
             <mat-icon *ngIf="!isShoppingMode">shopping_cart</mat-icon>
             <span *ngIf="isShoppingMode">✓ </span>
-            <span>{{ isShoppingMode ? 'Modo Compra' : 'Ir de Compras' }}</span>
+            <span>{{ (isShoppingMode ? 'lists.shoppingMode' : 'lists.goShopping') | translate }}</span>
           </button>
         </div>
 
-        <!-- Tarjeta: Control de Budget -->
         <div class="budget-card">
           <div class="budget-header">
-            <span class="budget-title">Control de presupuesto</span>
+            <span class="budget-title">{{ 'lists.budgetControl' | translate }}</span>
             <button class="btn-edit-budget" (click)="toggleEditBudget()">
-              {{ isEditingBudget ? 'Cancelar' : 'Editar' }}
+              {{ (isEditingBudget ? 'common.cancel' : 'lists.edit') | translate }}
             </button>
           </div>
 
-          <!-- Input para editar presupuesto (LISTAS-EDITAR-PRESUPUESTO) -->
           <div *ngIf="isEditingBudget" class="budget-edit-box">
             <input
               type="number"
@@ -71,33 +65,30 @@
 
           <div class="budget-stats">
             <div class="stat-col">
-              <span class="stat-caption">LÍMITE MÁXIMO</span>
+              <span class="stat-caption">{{ 'lists.maxLimit' | translate }}</span>
               <strong class="stat-amount">S/ {{ budgetLimit.toFixed(2) }}</strong>
             </div>
             <div class="stat-col align-right">
-              <span class="stat-caption">MONTO RESERVADO / GASTADO</span>
+              <span class="stat-caption">{{ 'lists.reservedSpent' | translate }}</span>
               <strong class="stat-amount text-teal">S/ {{ totalAmount.toFixed(2) }}</strong>
             </div>
           </div>
 
-          <!-- Barra de Progreso bicolor (Negro + Turquesa) -->
           <div class="progress-bar-track">
             <div class="fill-spent" [style.width.%]="spentPercentage"></div>
             <div class="fill-reserved" [style.width.%]="reservedPercentage"></div>
           </div>
 
           <div class="budget-legend">
-            <span class="legend-item"><span class="dot dot-black"></span> Gastado S/ {{ spentAmount.toFixed(2) }}</span>
-            <span class="legend-item"><span class="dot dot-teal"></span> Reservado S/ {{ reservedAmount.toFixed(2) }}</span>
+            <span class="legend-item"><span class="dot dot-black"></span> {{ 'lists.spent' | translate }} S/ {{ spentAmount.toFixed(2) }}</span>
+            <span class="legend-item"><span class="dot dot-teal"></span> {{ 'lists.reserved' | translate }} S/ {{ reservedAmount.toFixed(2) }}</span>
           </div>
 
-          <!-- Badge en carrito cuando Modo Compra está activo (LISTAS-MODO-COMPRA) -->
           <div *ngIf="isShoppingMode" class="cart-total-badge">
-            En carrito: S/ {{ cartTotal.toFixed(2) }}
+            {{ 'lists.inCart' | translate }}: S/ {{ cartTotal.toFixed(2) }}
           </div>
         </div>
 
-        <!-- Listado de Artículos -->
         <div class="products-list">
           <div
             *ngFor="let p of products()"
@@ -105,7 +96,6 @@
             [class.checked-row]="p.checked && isShoppingMode">
 
             <div class="product-main-info">
-              <!-- Checkbox interactivo en Modo Compra -->
               <input
                 *ngIf="isShoppingMode"
                 type="checkbox"
@@ -124,28 +114,25 @@
 
             <div class="product-price-col">
               <strong class="product-price">S/ {{ p.price.toFixed(2) }}</strong>
-              <button class="btn-delete" (click)="removeProduct(p.id)" title="Eliminar artículo">×</button>
+              <button class="btn-delete" (click)="removeProduct(p.id)" title="Delete">×</button>
             </div>
           </div>
         </div>
 
-        <!-- Tarjeta Agregar Producto (LISTAS-AGREGAR) -->
         <div class="add-section">
-          <!-- Botón de apertura cuando el formulario está cerrado -->
           <button *ngIf="!isAddingProduct" class="btn-add-trigger" (click)="isAddingProduct = true">
             <mat-icon>add</mat-icon>
-            <span>Agregar producto</span>
+            <span>{{ 'lists.addProduct' | translate }}</span>
           </button>
 
-          <!-- Formulario abierto según Figma -->
           <div *ngIf="isAddingProduct" class="add-card-container">
-            <h3 class="add-card-title">Agregar Producto</h3>
+            <h3 class="add-card-title">{{ 'lists.addProductTitle' | translate }}</h3>
 
             <div class="add-card-fields">
               <input
                 type="text"
                 [(ngModel)]="newProdName"
-                placeholder="Nombre del producto"
+                [placeholder]="'lists.productNamePlaceholder' | translate"
                 class="add-input-text">
 
               <div class="add-row-numbers">
@@ -158,7 +145,7 @@
                 <input
                   type="number"
                   [(ngModel)]="newProdPrice"
-                  placeholder="Precio (S/)"
+                  [placeholder]="'lists.pricePlaceholder' | translate"
                   class="add-input-price"
                   step="0.10"
                   min="0">
@@ -167,19 +154,18 @@
 
             <div class="add-card-actions">
               <button type="button" class="btn-action-cancel" (click)="isAddingProduct = false">
-                Cancelar
+                {{ 'common.cancel' | translate }}
               </button>
               <button type="button" class="btn-action-submit" (click)="saveNewProduct()">
-                Agregar
+                {{ 'lists.add' | translate }}
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ================= PESTAÑA: GUARDADAS (LISTAS-GUARDADOS) ================= -->
       <section *ngIf="activeTab === 'guardadas'" class="tab-content">
-        <p class="saved-subheading">Plantillas y listas guardadas</p>
+        <p class="saved-subheading">{{ 'lists.savedSubheading' | translate }}</p>
         <div class="saved-cards-stack">
           <div *ngFor="let s of savedLists()" class="saved-list-card">
             <div class="saved-left">
@@ -190,12 +176,12 @@
                 </span>
               </div>
             </div>
-            <button class="btn-use-list" (click)="useSavedList(s)">Usar</button>
+            <button class="btn-use-list" (click)="useSavedList(s)">{{ 'lists.use' | translate }}</button>
           </div>
 
           <button class="btn-add-trigger" (click)="activeTab = 'activa'">
             <mat-icon>add</mat-icon>
-            <span>New List</span>
+            <span>{{ 'lists.newList' | translate }}</span>
           </button>
         </div>
       </section>
